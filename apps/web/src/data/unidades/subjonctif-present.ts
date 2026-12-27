@@ -23,6 +23,11 @@ export const subjonctifPresent: Unidad = {
     nota: "Cuidado: para un hecho futuro, «cuando llegue» no lleva subjuntivo en francés, sino futuro: quand j'arriverai.",
   },
 
+  videoTeoria: {
+    url: "https://www.youtube.com/watch?v=0KDGKQRCrt0",
+    titulo: "El subjuntivo en francés: cómo se forma y cuándo usarlo",
+  },
+
   usos: [
     { titulo: "Querer o pedir algo de otra persona", ejemplo: "Mon professeur veut que je pratique tous les jours." },
     { titulo: "Necesidad u obligación", ejemplo: "Il faut que je trouve un appartement." },
