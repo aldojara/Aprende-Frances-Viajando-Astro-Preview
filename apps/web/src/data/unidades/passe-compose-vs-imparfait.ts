@@ -108,7 +108,7 @@ export const passeComposeVsImparfait: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Mientras preparamos la práctica de passé composé vs imparfait: repasa la elección del auxiliar en el passé composé, que usarás al contar en pasado.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
 
   gruposErrores: [

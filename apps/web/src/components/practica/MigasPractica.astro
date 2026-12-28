@@ -1,0 +1,43 @@
+---
+// Ruta visible de una práctica: Gramática › Tema › Práctica. Para cabeceras oscuras.
+import { withBase } from "../../utils/paths";
+
+interface Props {
+  tema: string;
+  urlTema: string;
+  practica: string;
+}
+
+const { tema, urlTema, practica } = Astro.props;
+---
+
+<nav class="migas" aria-label="Miga de pan">
+  <a href={withBase("/gramatica/")}>Gramática</a>
+  <span aria-hidden="true">›</span>
+  <a href={urlTema}>{tema}</a>
+  <span aria-hidden="true">›</span>
+  <span aria-current="page">{practica}</span>
+</nav>
+
+<style>
+  .migas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.9rem;
+  }
+
+  .migas a {
+    padding-block: 0.4rem;
+    color: #ffffff;
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .migas a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+</style>

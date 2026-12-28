@@ -59,7 +59,7 @@ export const plusQueParfait: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Mientras preparamos la práctica de plus-que-parfait: repasa la elección del auxiliar, que es la misma que en el passé composé.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "tiempo", titulo: "Orden de los hechos" },

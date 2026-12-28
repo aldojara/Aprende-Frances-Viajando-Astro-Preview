@@ -1,5 +1,6 @@
 // Prácticas interactivas por tema. Cada archivo data/practicas/<práctica>.json crea la página
-// /practica/<práctica>/ y su tarjeta en el tema. No hay que tocar nada más.
+// /gramatica/<tema>/<práctica>/ y su tarjeta en el tema. No hay que tocar nada más. El nombre del archivo es el final
+// de la dirección: describe la práctica, sin repetir el tema, y no se cambia una vez publicada.
 //
 // {
 //   "tema": "imparfait",                    nombre del archivo del tema en data/unidades/
@@ -61,6 +62,9 @@ for (const archivo of Object.values(import.meta.glob<Record<string, unknown>>(".
   }
 }
 
+// Prácticas con página propia, fuera de esta plantilla.
+const PAGINAS_PROPIAS = ["/gramatica/passe-compose/avoir-o-etre/"];
+
 const CAMPOS_EJERCICIO = ["grupo", "enunciado", "pista", "opciones", "correcta", "explicacion"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -78,10 +82,12 @@ function preparar(id: string, datos: Practica): PracticaLista {
     }
   };
 
-  if (!ID.test(id) || id === "avoir-o-etre") fallo("el nombre del archivo no es válido o ya está en uso.");
+  if (!ID.test(id)) fallo("el nombre del archivo solo admite minúsculas sin tilde, números y guiones.");
   soloCampos(datos, ["tema", "titulo", "descripcion", "grupos", "frases", "refuerzos", "ficha", "reto"], fallo);
   textos(datos, ["tema", "titulo", "descripcion"], fallo);
   const unidad = unidades.get(datos.tema) ?? fallo(`no existe el tema «${datos.tema}».`);
+  const url = `/gramatica/${unidad.slug}/${id}/`;
+  if (PAGINAS_PROPIAS.includes(url)) fallo(`la dirección ${url} ya está en uso.`);
 
   const grupos = new Set<string>();
   for (const grupo of datos.grupos ?? []) {
@@ -133,7 +139,7 @@ function preparar(id: string, datos: Practica): PracticaLista {
     textos(datos.reto, ["titulo", "descripcion", "url"], avisar);
   }
 
-  return { ...datos, id, url: `/practica/${id}/`, unidad, frases, refuerzos };
+  return { ...datos, id, url, unidad, frases, refuerzos };
 }
 
 export const practicas = Object.entries(import.meta.glob<Practica>("./*.json", { eager: true, import: "default" })).map(

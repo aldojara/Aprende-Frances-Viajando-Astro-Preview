@@ -10,7 +10,7 @@ interface Props {
   gruposPractica?: string[];
 }
 
-const { errores, gruposErrores, practicaUrl = "/practica/avoir-o-etre/", gruposPractica = [] } = Astro.props;
+const { errores, gruposErrores, practicaUrl = "/gramatica/passe-compose/avoir-o-etre/", gruposPractica = [] } = Astro.props;
 if (!errores || errores.length === 0) return null;
 
 const tieneGrupos = Boolean(gruposErrores && gruposErrores.length > 0);

@@ -15,6 +15,7 @@ const debenBloquearse = [
   ["nombre interno en un atributo visible", '<img src="x.png" alt="paginaUnidad">'],
   ["texto de relleno", "<p>Lorem ipsum dolor sit amet.</p>"],
   ["dato vacío de la plantilla", "<h3>undefined</h3>"],
+  ["enlace a una dirección antigua de práctica", '<a href="/practica/avoir-o-etre/">Practicar</a>'],
 ];
 
 const debenPermitirse = [
@@ -24,6 +25,7 @@ const debenPermitirse = [
   ["corchetes simples", "<p>Elle [la voisine] est gentille.</p>"],
   ["«Tipo T1» en una frase tachada a propósito", '<span class="u-frase-mal" lang="fr">Je finisais. Tipo T1</span>'],
   ["una nota interna dentro de un script", "<script>// TODO: optimizar</script><p>Texto normal.</p>"],
+  ["enlace a la dirección nueva de una práctica", '<a href="/gramatica/passe-compose/avoir-o-etre/">Practicar</a>'],
   ["el texto «Próximamente»", "<p>Próximamente</p>"],
 ];
 

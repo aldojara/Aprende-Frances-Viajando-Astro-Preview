@@ -4,11 +4,12 @@
 // acordados: sin promesas no verificadas (duración del vídeo, «5 días», «7 minutos», «nativos»).
 // La variante conserva el nombre «opcion-3-diseno-d» para el progreso y los eventos.
 // Prototipo: noindex y fuera del sitemap. Avatar y vídeo provisionales en public/laboratorio-local/ (no se publican).
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import EjerciciosCorregibles from "../../../components/practica/EjerciciosCorregibles.astro";
-import PreguntaOpciones from "../../../components/practica/PreguntaOpciones.astro";
-import RetoFormulario from "../../../components/practica/RetoFormulario.astro";
-import { fichaPdf, ordenEstandar } from "../../../data/practicaAvoirEtre";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import EjerciciosCorregibles from "../../../../components/practica/EjerciciosCorregibles.astro";
+import PreguntaOpciones from "../../../../components/practica/PreguntaOpciones.astro";
+import MigasPractica from "../../../../components/practica/MigasPractica.astro";
+import RetoFormulario from "../../../../components/practica/RetoFormulario.astro";
+import { fichaPdf, ordenEstandar } from "../../../../data/practicaAvoirEtre";
 import {
   ayudas,
   desafio,
@@ -16,11 +17,11 @@ import {
   fraseCorrecta,
   VIDEO_PROVISIONAL,
   videoPorEjercicio,
-} from "../../../data/practicaAvoirEtreOpcion3";
-import videosDeFrases from "../../../data/practicaAvoirEtreVideos.json";
-import { prepararVideo, type VideoYouTube } from "../../../data/youtube";
-import { URL_FORMULARIOS } from "../../../utils/formularios";
-import { withBase } from "../../../utils/paths";
+} from "../../../../data/practicaAvoirEtreOpcion3";
+import videosDeFrases from "../../../../data/practicaAvoirEtreVideos.json";
+import { prepararVideo, type VideoYouTube } from "../../../../data/youtube";
+import { URL_FORMULARIOS } from "../../../../utils/formularios";
+import { withBase } from "../../../../utils/paths";
 
 // Con PUBLIC_FORMULARIOS_URL, los tres formularios guardan y envían de verdad (modo de prueba).
 const conectado = Boolean(URL_FORMULARIOS);
@@ -37,7 +38,7 @@ const cortoPorEjercicio = new Map(
 );
 
 const pdf = withBase(fichaPdf);
-const urlRetoInicial = `${withBase("/practica/avoir-o-etre/reto/")}?orden=${ordenEstandar.join("-")}&variante=opcion-3-diseno-d`;
+const urlRetoInicial = `${withBase("/gramatica/passe-compose/avoir-o-etre/reto/")}?orden=${ordenEstandar.join("-")}&variante=opcion-3-diseno-d`;
 const avatar = withBase("/laboratorio-local/avatar-provisional.jpg");
 const partes = (enunciado: string) => {
   const [antes, despues = ""] = enunciado.split("___");
@@ -54,6 +55,7 @@ const partes = (enunciado: string) => {
     <!-- Hero con Tutor Personal -->
     <section class="c-hero">
       <div class="container c-hero-dentro">
+        <MigasPractica tema="Passé composé" urlTema={withBase("/gramatica/passe-compose/")} practica="¿Avoir o être?" />
         <div class="c-tutor-bloque">
           <div class="c-avatar-wrap">
             <img class="c-avatar" src={avatar} alt="Tu profesor de francés" width="84" height="84" data-avatar />
@@ -2464,14 +2466,14 @@ const partes = (enunciado: string) => {
 </style>
 
 <script>
-  import { ordenEstandar, tipos as tiposReto } from "../../../data/practicaAvoirEtre";
-  import { ejercicios, type TipoVideo } from "../../../data/practicaAvoirEtreOpcion3";
+  import { ordenEstandar, tipos as tiposReto } from "../../../../data/practicaAvoirEtre";
+  import { ejercicios, type TipoVideo } from "../../../../data/practicaAvoirEtreOpcion3";
   import {
     decidirAyuda,
     ordenDesde,
     type DecisionAyuda,
     type ResultadoEjercicio,
-  } from "../../../utils/ayudaVideo";
+  } from "../../../../utils/ayudaVideo";
   import {
     URL_FORMULARIOS,
     consultarModoPrueba,
@@ -2479,8 +2481,8 @@ const partes = (enunciado: string) => {
     nuevaClave,
     type Respuesta,
     type Solicitud,
-  } from "../../../utils/formularios";
-  import { guardarProgreso, leerProgreso, track, varianteActual } from "../../../utils/track";
+  } from "../../../../utils/formularios";
+  import { guardarProgreso, leerProgreso, track, varianteActual } from "../../../../utils/track";
 
   const zona = document.querySelector<HTMLElement>("[data-ayuda-zona]");
   const recuentoTexto = document.querySelector<HTMLElement>("[data-recuento]");

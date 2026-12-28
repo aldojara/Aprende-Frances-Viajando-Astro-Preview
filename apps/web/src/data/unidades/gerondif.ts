@@ -41,7 +41,7 @@ export const gerondif: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica elige el auxiliar del passé composé. No entrena el gérondif; sirve para repasar el auxiliar de otro tema.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "forma", titulo: "Forma y sujeto" },

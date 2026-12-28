@@ -48,7 +48,7 @@ export const subjonctifPasse: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica trabaja la elección del auxiliar en pasado, una decisión que también necesitas al formar el subjonctif passé. Todavía no practica este tiempo completo.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "tiempo", titulo: "Modo y tiempo" },

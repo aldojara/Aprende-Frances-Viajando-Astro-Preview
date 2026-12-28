@@ -55,7 +55,7 @@ export const discoursIndirect: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Mientras preparamos la práctica de discours indirect: repasa la elección del auxiliar del passé composé, que usarás al contar lo que alguien dijo.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "conectores", titulo: "Que, si y de" },

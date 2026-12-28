@@ -1,0 +1,17 @@
+---
+// /gramatica/<tema>/<práctica>/: una página por cada archivo de src/data/practicas/.
+// ¿Avoir o être? tiene página propia (gramatica/passe-compose/avoir-o-etre/) y no pasa por aquí.
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import PracticaTema from "../../../../components/practica/PracticaTema.astro";
+import { practicas } from "../../../../data/practicas";
+
+export const getStaticPaths = () =>
+  practicas.map((practica) => ({ params: { tema: practica.tema, practica: practica.id }, props: { practica } }));
+
+const { practica } = Astro.props;
+---
+
+<!-- Sin publicar: al hacerlo, quitar «robots» aquí y su línea en sitemap.xml.ts -->
+<BaseLayout title={practica.titulo} description={practica.descripcion} robots="noindex,nofollow">
+  <PracticaTema practica={practica} />
+</BaseLayout>

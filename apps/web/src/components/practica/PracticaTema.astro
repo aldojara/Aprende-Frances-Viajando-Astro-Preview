@@ -4,6 +4,7 @@
 import type { Ejercicio, PracticaLista } from "../../data/practicas";
 import { withBase } from "../../utils/paths";
 import FichaPorCorreo from "./FichaPorCorreo.astro";
+import MigasPractica from "./MigasPractica.astro";
 import RetoFormulario from "./RetoFormulario.astro";
 
 interface Props {
@@ -30,13 +31,7 @@ const mensajeTutor = [
 <main class="practica-modulo" data-practica-root>
   <section class="practica-hero">
     <div class="practica-container">
-      <nav class="migas" aria-label="Miga de pan">
-        <a href={withBase("/gramatica/")}>Gramática</a>
-        <span aria-hidden="true">›</span>
-        <a href={urlTema}>{unidad.titulo}</a>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">Práctica</span>
-      </nav>
+      <MigasPractica tema={unidad.titulo} urlTema={urlTema} practica="Práctica" />
 
       <div class="practica-hero-cabeza">
         <div class="practica-badges">
@@ -1211,29 +1206,16 @@ const mensajeTutor = [
     padding-top: 1.5rem;
   }
 
+  .practica-hero-cabeza {
+    margin-top: 1.25rem;
+  }
+
   .practica-hero-tutor {
     margin: 1.25rem 0 0;
   }
 
   .tutor-mensaje {
     margin: 0;
-  }
-
-  .migas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-    margin-bottom: 1.25rem;
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.9rem;
-  }
-
-  .migas a {
-    padding-block: 0.4rem;
-    color: #ffffff;
-    font-weight: 600;
-    text-underline-offset: 3px;
   }
 
   .practica-modulo :is(a, button, input, h2):focus-visible {

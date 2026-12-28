@@ -45,7 +45,7 @@ export const vozPasiva: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica elige el auxiliar del passé composé. Ayuda a distinguir ese tiempo de ciertas formas con être, pero todavía no entrena la voz pasiva.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "formacion", titulo: "Formación y alcance" },
