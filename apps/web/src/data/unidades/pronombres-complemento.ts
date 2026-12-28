@@ -23,6 +23,11 @@ export const pronombresComplemento: Unidad = {
     nota: "Por lo general, el pronombre va antes del verbo, también en passé composé: je l'ai vu (no «j'ai le vu»).",
   },
 
+  videoTeoria: {
+    url: "https://www.youtube.com/watch?v=QyvHhIPyyyg",
+    titulo: "Dobles pronombres en francés: orden de COD y COI",
+  },
+
   usos: [
     { titulo: "Sin preposición: le, la, les", ejemplo: "Le formulaire ? Je le remplis ce soir." },
     { titulo: "à + persona: lui, leur", ejemplo: "Ma propriétaire ? Je lui écris demain." },
