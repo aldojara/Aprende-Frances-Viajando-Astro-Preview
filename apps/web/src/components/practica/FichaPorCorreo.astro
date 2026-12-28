@@ -1,0 +1,247 @@
+---
+// Ventana de la ficha: la misma de ¿Avoir o être? (correo o descarga directa). La abre cualquier data-abrir-ficha.
+// El envío es SIEMPRE simulado: el script de Google solo tiene los correos de ¿Avoir o être? y mandaría otra ficha.
+import type { Practica } from "../../data/practicas";
+import { withBase } from "../../utils/paths";
+
+interface Props {
+  ficha: NonNullable<Practica["ficha"]>;
+}
+
+const { ficha } = Astro.props;
+const archivo = ficha.archivo && withBase(ficha.archivo);
+---
+
+<dialog class="ficha-modal" aria-labelledby="ficha-titulo" data-ficha data-archivo={archivo}>
+  <div class="ficha-caja">
+    <button type="button" class="ficha-cerrar" aria-label="Cerrar ventana" data-ficha-cerrar>×</button>
+    <div class="ficha-cabeza">
+      <span class="ficha-icono" aria-hidden="true">📄</span>
+      <div>
+        <p class="ficha-eyebrow">Descarga gratuita</p>
+        <h2 id="ficha-titulo">{ficha.titulo}</h2>
+      </div>
+    </div>
+    <p class="ficha-desc">{ficha.descripcion}</p>
+    {ficha.provisional && <p class="ficha-aviso">Ficha provisional: el PDF de este tema todavía no existe.</p>}
+
+    <form data-ficha-form novalidate>
+      <label>
+        <span>¿A qué correo te enviamos el PDF?</span>
+        <input type="email" name="correo" autocomplete="email" placeholder="Tu correo electrónico" required />
+        <span class="ficha-error" role="alert" data-ficha-error hidden>Escribe un correo válido.</span>
+      </label>
+      <button type="submit" class="ficha-enviar">Enviarme la ficha</button>
+      <p class="ficha-aviso" role="note">
+        <strong>Formulario simulado.</strong> En esta muestra no se envía ni se guarda ningún dato.
+      </p>
+      {archivo && <a class="ficha-directo" href={archivo} download>O descargar directamente sin correo →</a>}
+    </form>
+
+    <div class="ficha-exito" role="status" data-ficha-exito hidden>
+      <span aria-hidden="true">✓</span>
+      <p><strong>¡Listo!</strong></p>
+      <p>Aquí verías la confirmación. En esta muestra no se ha enviado ningún correo.</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const ventana = document.querySelector<HTMLDialogElement>("[data-ficha]");
+  const form = ventana?.querySelector<HTMLFormElement>("[data-ficha-form]");
+  const error = ventana?.querySelector<HTMLElement>("[data-ficha-error]");
+  const exito = ventana?.querySelector<HTMLElement>("[data-ficha-exito]");
+  if (ventana && form && error && exito) {
+    const correo = form.elements.namedItem("correo") as HTMLInputElement;
+    const mostrarError = (hay: boolean) => {
+      error.hidden = !hay;
+      correo.setAttribute("aria-invalid", String(hay));
+    };
+    document.querySelectorAll("[data-abrir-ficha]").forEach((boton) =>
+      boton.addEventListener("click", () => {
+        form.reset();
+        form.hidden = false;
+        exito.hidden = true;
+        mostrarError(false);
+        ventana.showModal();
+      }),
+    );
+    ventana.querySelector("[data-ficha-cerrar]")?.addEventListener("click", () => ventana.close());
+    ventana.addEventListener("click", (evento) => {
+      if (evento.target === ventana) ventana.close();
+    });
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const valido = correo.value.trim() !== "" && correo.checkValidity();
+      mostrarError(!valido);
+      if (!valido) {
+        correo.focus();
+        return;
+      }
+      form.hidden = true;
+      exito.hidden = false;
+      if (ventana.dataset.archivo) {
+        const enlace = document.createElement("a");
+        enlace.href = ventana.dataset.archivo;
+        enlace.download = "";
+        enlace.click();
+      }
+    });
+  }
+</script>
+
+<style>
+  .ficha-modal {
+    box-sizing: border-box;
+    width: min(100% - 2rem, 480px);
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .ficha-modal::backdrop {
+    background: rgba(7, 31, 56, 0.72);
+  }
+
+  .ficha-modal [hidden] {
+    display: none;
+  }
+
+  .ficha-caja {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem;
+  }
+
+  .ficha-cerrar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-surface-soft);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ficha-cabeza {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    padding-right: 2.75rem;
+  }
+
+  .ficha-icono {
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+
+  .ficha-eyebrow {
+    margin: 0;
+    color: #855d00;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ficha-cabeza h2 {
+    margin: 0.15rem 0 0;
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  .ficha-desc {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .ficha-caja form,
+  .ficha-caja label {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .ficha-caja label {
+    color: var(--color-heading);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .ficha-caja input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .ficha-caja input[aria-invalid="true"] {
+    border-color: #b71c1c;
+  }
+
+  .ficha-error {
+    color: #b71c1c;
+    font-size: 0.85rem;
+  }
+
+  .ficha-enviar {
+    min-height: 3.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: #1a1608;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ficha-aviso {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: rgba(184, 134, 11, 0.12);
+    font-size: 0.86rem;
+  }
+
+  .ficha-directo {
+    color: var(--color-blue);
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .ficha-exito {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    padding: 1rem 0;
+    text-align: center;
+  }
+
+  .ficha-exito p {
+    margin: 0;
+  }
+
+  .ficha-exito > span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #2e7d32;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+</style>

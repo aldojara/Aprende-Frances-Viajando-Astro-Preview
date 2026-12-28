@@ -11,6 +11,7 @@ import UnidadPractica from "./UnidadPractica.astro";
 import UnidadErrores from "./UnidadErrores.astro";
 import UnidadEjemplos from "./UnidadEjemplos.astro";
 import UnidadVideosCortos from "./UnidadVideosCortos.astro";
+import UnidadVideoDialogo from "./UnidadVideoDialogo.astro";
 import UnidadAplicacion from "./UnidadAplicacion.astro";
 import UnidadCaptacion from "./UnidadCaptacion.astro";
 import UnidadResumen from "./UnidadResumen.astro";
@@ -20,6 +21,7 @@ import UnidadMaterialAdicional from "./UnidadMaterialAdicional.astro";
 import UnidadIndiceContextual from "./UnidadIndiceContextual.astro";
 import UnidadPestanaPendiente from "./UnidadPestanaPendiente.astro";
 import { videosCortosDe } from "../../data/unidades/videosCortos";
+import { tarjetasDePractica } from "../../data/practicas";
 
 interface Props {
   unidad: Unidad;
@@ -31,6 +33,11 @@ interface Props {
 const { unidad, mostrarPestanasPendientes = false } = Astro.props;
 
 const videosCortos = videosCortosDe(unidad);
+const tieneVideos = videosCortos.length > 0;
+const muestraVideos = tieneVideos || mostrarPestanasPendientes;
+const practicas = tarjetasDePractica(unidad);
+// La primera es la de los accesos directos (columna lateral, barra del celular y errores).
+const practica = practicas[0];
 
 // Ronda 4: Condiciones de pestañas
 const tieneTeoria = Boolean(unidad.videoTeoria);
@@ -57,10 +64,13 @@ const tabs: TabDef[] = [];
 if (muestraTeoria) {
   tabs.push({ id: "teoria", icon: "▶", nombreDesktop: "Teoría", nombreMobile: "Teoría" });
 }
+if (muestraVideos) {
+  tabs.push({ id: "videos", icon: "🎬", nombreDesktop: "Vídeos cortos", nombreMobile: "Vídeos", badge: videosCortos.length || undefined });
+}
 tabs.push({ id: "regla", icon: "📘", nombreDesktop: "Aprende la regla", nombreMobile: "Regla" });
 tabs.push({ id: "errores", icon: "⚠️", nombreDesktop: "Errores típicos", nombreMobile: "Errores", badge: unidad.errores?.length });
 // Si el tema aún no tiene práctica, la pestaña no la promete.
-if (unidad.practica) {
+if (practica) {
   tabs.push({ id: "contexto", icon: "🧳", nombreDesktop: "En contexto y práctica", nombreMobile: "Práctica" });
 } else {
   tabs.push({ id: "contexto", icon: "🧳", nombreDesktop: "En contexto", nombreMobile: "Contexto" });
@@ -108,7 +118,7 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
                 <span class="u-tab-nom-mobile">{tab.nombreMobile}</span>
               </span>
               {tab.badge && tab.badge > 0 && (
-                <span class="u-tab-badge">{tab.badge}</span>
+                <span class:list={["u-tab-badge", { "u-tab-badge-neutro": tab.id === "videos" }]}>{tab.badge}</span>
               )}
             </button>
           ))
@@ -130,11 +140,13 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
             tieneMaterial={tieneMaterial}
             teoriaPendiente={teoriaPendiente}
             materialPendiente={materialPendiente}
+            tienePractica={Boolean(practica)}
+            videosCortos={muestraVideos ? (tieneVideos ? "listos" : "pendientes") : undefined}
             defaultTab={defaultTab}
           />
 
           <!-- Tarjeta fija de práctica en escritorio (como en la v1) -->
-          <UnidadStickyPractica practica={unidad.practica} variante="escritorio" />
+          <UnidadStickyPractica practica={practica} variante="escritorio" />
         </div>
       </aside>
 
@@ -166,6 +178,37 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
                   <UnidadAudio
                     audio={unidad.audioResumen}
                     invitacion="¿Prefieres escucharlo?"
+                  />
+                )}
+              </div>
+            </section>
+          )
+        }
+
+        <!-- ============================================== -->
+        <!-- PANEL: VÍDEOS CORTOS (EJEMPLO Y TIP)            -->
+        <!-- ============================================== -->
+        {
+          muestraVideos && (
+            <section
+              id="panel-videos"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-videos"
+              class="u-tabpanel"
+              data-panel="videos"
+              hidden
+            >
+              <div class="u-panel-flujo">
+                {tieneVideos ? (
+                  <UnidadVideosCortos videos={videosCortos} />
+                ) : (
+                  <UnidadPestanaPendiente
+                    id="videos-pendiente"
+                    icono="🎬"
+                    titulo="Vídeos cortos"
+                    texto="Aquí estarán los vídeos cortos de este tema."
+                    items={["Ejemplos explicados", "Tips para no equivocarte"]}
                   />
                 )}
               </div>
@@ -218,7 +261,8 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               <UnidadErrores
                 errores={unidad.errores}
                 gruposErrores={unidad.gruposErrores}
-                practicaUrl={unidad.practica?.url}
+                practicaUrl={practica?.url}
+                gruposPractica={practica?.grupos}
               />
             )}
 
@@ -245,11 +289,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               <UnidadEjemplos ejemplos={unidad.ejemplos} videosCortos={videosCortos} />
             )}
 
-            {videosCortos.length > 0 && <UnidadVideosCortos videos={videosCortos} />}
-
             {unidad.aplicacion && <UnidadAplicacion aplicacion={unidad.aplicacion} />}
 
-            {unidad.practica && <UnidadPractica practica={unidad.practica} />}
+            {practica && <UnidadPractica practicas={practicas} />}
 
             {unidad.captacion && <UnidadCaptacion captacion={unidad.captacion} />}
 
@@ -337,7 +379,10 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
   </div>
 
   <!-- Barra fija inferior para móvil (como en la v1) -->
-  <UnidadStickyPractica practica={unidad.practica} variante="movil" />
+  <UnidadStickyPractica practica={practica} variante="movil" />
+
+  <!-- Reproductor de los vídeos cortos: fuera de las pestañas, para abrirlo también desde los ejemplos -->
+  {tieneVideos && <UnidadVideoDialogo />}
 </article>
 
 <!-- Fallback sin JavaScript: todo abierto y apilado -->
@@ -657,19 +702,45 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
     display: none;
   }
 
-  @media (max-width: 640px) {
-    .u-tab-btn {
-      padding: 0.55rem 0.65rem;
-      font-size: 0.8rem;
-      gap: 0.3rem;
-    }
-
+  /* Nombres cortos mientras los largos no caben en una sola fila */
+  @media (max-width: 1100px) {
     .u-tab-nom-desktop {
       display: none;
     }
 
     .u-tab-nom-mobile {
       display: inline;
+    }
+  }
+
+  /* Celular: todas las pestañas a la vista, con el icono encima del nombre */
+  @media (max-width: 640px) {
+    .u-tabs-container {
+      width: calc(100% - 0.5rem);
+    }
+
+    .u-tablist {
+      gap: 0.15rem;
+      width: 100%;
+      padding-top: 0.3rem;
+    }
+
+    .u-tab-btn {
+      flex: 1 1 0;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 2.9rem;
+      padding: 0.35rem 0.1rem 0.3rem;
+      font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+      gap: 0.2rem;
+    }
+
+    .u-tab-btn .u-tab-badge {
+      position: absolute;
+      top: 0.15rem;
+      left: calc(50% + 0.55rem);
+      padding: 0.05rem 0.3rem;
+      font-size: 0.62rem;
     }
   }
 
@@ -709,6 +780,11 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
     border-radius: 999px;
     font-size: 0.7rem;
     font-weight: 800;
+  }
+
+  .u-tab-badge-neutro {
+    background: rgba(0, 85, 164, 0.12);
+    color: var(--color-blue, #0055a4);
   }
 
   .u-tab-active .u-tab-badge {

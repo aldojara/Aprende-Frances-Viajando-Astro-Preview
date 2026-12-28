@@ -1,68 +1,58 @@
-// Vídeos cortos (verticales) de cada tema. Se escriben en el campo «videosCortos» del archivo de datos del tema.
-// El primero de la lista es el primero que se ve. Cada vídeo se publica una sola vez en YouTube Shorts.
+// Vídeos cortos (verticales) de cada tema: pestaña «Vídeos cortos».
+// Se escriben en src/data/videos-cortos/<tema>.json, donde <tema> es el nombre de su archivo en data/unidades/.
+// El archivo es una lista; el primero es el primero que se ve. Sin archivo, la pestaña dice «Próximamente».
 //
-// Formato de cada vídeo:
-//   { tipo: "ejemplo", titulo: "…", url: "https://www.youtube.com/shorts/ID", frase: "…" }
-//     frase: la frase en francés, idéntica a una de «ejemplos» del mismo tema. Allí sale «Ver explicación».
-//   { tipo: "practica", titulo: "…", url: "https://www.youtube.com/shorts/ID", ejercicio: "p2" }
-//     ejercicio: el id del ejercicio de ¿Avoir o être? (data/practicaAvoirEtre.ts). El vídeo sale allí al fallarlo.
-//   { tipo: "tip", titulo: "…", url: "https://www.youtube.com/shorts/ID" }
+//   { "tipo": "ejemplo", "titulo": "…", "url": "https://www.youtube.com/shorts/ID", "frase": "…" }
+//     frase: la frase en francés, idéntica a una de «ejemplos» del tema. Allí sale también «Ver explicación».
+//   { "tipo": "tip", "titulo": "…", "url": "https://www.youtube.com/shorts/ID" }
 //
+// Los vídeos de práctica no van aquí: van en la frase de su práctica (data/practicas/<práctica>.json).
 // Si un dato está mal, la web no compila y el mensaje dice qué vídeo corregir.
-import { practica as ejerciciosAvoirEtre } from "../practicaAvoirEtre";
+import { prepararVideo, soloCampos, type VideoListo, type VideoYouTube } from "../youtube";
 import type { Unidad } from "./tipos";
 
-// Para añadir un tipo nuevo basta con una línea aquí. «accion» es el texto del botón de la tarjeta.
+// Para añadir un tipo nuevo basta con una línea aquí.
 export const TIPOS_VIDEO_CORTO = {
-  ejemplo: { etiqueta: "Ejemplo", accion: "Ver el vídeo", color: "#0055a4" },
-  practica: { etiqueta: "Práctica", accion: "Responder", color: "#a32f25" },
-  tip: { etiqueta: "Tip", accion: "Ver el vídeo", color: "#7a5700" },
+  ejemplo: { etiqueta: "Ejemplo", color: "#0055a4" },
+  tip: { etiqueta: "Tip", color: "#7a5700" },
 } as const;
 
-export type TipoVideoCorto = keyof typeof TIPOS_VIDEO_CORTO;
-
-export interface VideoCorto {
-  tipo: TipoVideoCorto;
-  titulo: string;
-  url: string;
+export interface VideoCorto extends VideoYouTube {
+  tipo: keyof typeof TIPOS_VIDEO_CORTO;
   frase?: string;
-  ejercicio?: string;
-  // Vídeo de muestra: se avisa en la tarjeta y en el reproductor. No se pone en los vídeos reales.
-  provisional?: boolean;
 }
 
-export interface VideoCortoListo extends VideoCorto {
-  youtubeId: string;
-  // Solo en «practica»: la frase con el hueco (___), que es lo único que enseña la tarjeta.
-  enunciado?: string;
-}
+export type VideoCortoListo = VideoListo<VideoCorto>;
 
-const PAGINA_EJERCICIOS = "/practica/avoir-o-etre/";
-export const enlaceEjercicio = (ejercicio: string) => `${PAGINA_EJERCICIOS}#ejercicio-${ejercicio}`;
+const nombre = (ruta: string) => ruta.replace(/^.*\/|\.\w+$/g, "");
 
-const idDeYouTube = (url: string) =>
-  url.match(/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:shorts\/|watch\?v=)|youtu\.be\/)([\w-]{11})(?:[?&].*)?$/)?.[1];
+const listas = new Map(
+  Object.entries(import.meta.glob<VideoCorto[]>("../videos-cortos/*.json", { eager: true, import: "default" })).map(
+    ([ruta, lista]) => [nombre(ruta), lista],
+  ),
+);
+const temas = Object.keys(import.meta.glob("./*.ts")).map(nombre);
 
 // Comprueba los vídeos de un tema y los deja listos para mostrar.
 export function videosCortosDe(unidad: Unidad): VideoCortoListo[] {
+  for (const tema of listas.keys()) {
+    if (!temas.includes(tema)) throw new Error(`Vídeos cortos: no existe el tema «${tema}» (videos-cortos/${tema}.json).`);
+  }
   const vistos = new Set<string>();
-  return (unidad.videosCortos ?? []).map((video, i) => {
+  return (listas.get(unidad.slug) ?? []).map((video, i) => {
     const fallo = (motivo: string): never => {
       throw new Error(`Vídeos cortos de «${unidad.slug}», vídeo ${i + 1} («${video.titulo ?? ""}»): ${motivo}`);
     };
+    soloCampos(video, ["tipo", "titulo", "url", "frase", "provisional"], fallo);
     if (!Object.hasOwn(TIPOS_VIDEO_CORTO, video.tipo)) fallo(`el tipo «${video.tipo}» no existe.`);
-    if (!video.titulo?.trim()) fallo("falta el título.");
-    const youtubeId = idDeYouTube(video.url ?? "") ?? fallo(`la dirección de YouTube no es válida: ${video.url}`);
+    const listo = prepararVideo(video, fallo);
     if (!video.provisional) {
-      if (vistos.has(youtubeId)) fallo("está repetido en este tema.");
-      vistos.add(youtubeId);
+      if (vistos.has(listo.youtubeId)) fallo("está repetido en este tema.");
+      vistos.add(listo.youtubeId);
     }
     if (video.tipo === "ejemplo" && !unidad.ejemplos.items.some((item) => item.fr === video.frase)) {
       fallo(`la frase no coincide con ninguna de «ejemplos»: ${video.frase}`);
     }
-    if (video.tipo !== "practica") return { ...video, youtubeId };
-    const ejercicio =
-      ejerciciosAvoirEtre.find((e) => e.id === video.ejercicio) ?? fallo(`no existe el ejercicio «${video.ejercicio}».`);
-    return { ...video, youtubeId, enunciado: ejercicio.enunciado };
+    return listo;
   });
 }

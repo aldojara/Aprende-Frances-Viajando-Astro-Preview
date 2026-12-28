@@ -1,0 +1,236 @@
+{
+  "tema": "imparfait",
+  "titulo": "Práctica del imparfait",
+  "descripcion": "Elige la opción correcta, entiende tus fallos y refuerza cada punto débil.",
+  "grupos": [
+    {
+      "id": "tiempo",
+      "titulo": "¿Imparfait o passé composé?",
+      "descripcion": "Distingue cuándo describir una costumbre o escenario y cuándo narrar un hecho puntual.",
+      "mensajeAcierto": "¡Excelente! Distingues con claridad el escenario de las acciones puntuales.",
+      "mensajeRepaso": "Repasa la diferencia entre costumbres o escenarios (imparfait) y hechos terminados (passé composé)."
+    },
+    {
+      "id": "formacion",
+      "titulo": "Cómo se forma",
+      "descripcion": "Asegura la raíz de «nous» en presente y las particularidades ortográficas (-ger, -cer, -ier).",
+      "mensajeAcierto": "¡Muy bien! Dominas las terminaciones y las particularidades ortográficas.",
+      "mensajeRepaso": "Repasa la raíz de nous en presente y las letras de apoyo (e, ç, doble i)."
+    },
+    {
+      "id": "traduccion",
+      "titulo": "Lo que el español dice distinto",
+      "descripcion": "Evita calcos literales del español como «il était», «étais cuisinant» o «allais à».",
+      "mensajeAcierto": "¡Impecable! Evitas los calcos directos del español al francés.",
+      "mensajeRepaso": "Presta atención a las fórmulas propias del francés (il y avait, ça faisait, aller + infinitivo)."
+    }
+  ],
+  "frases": [
+    {
+      "id": "t1",
+      "grupo": "tiempo",
+      "enunciado": "Quand j'étais petite, je ___ chez ma grand-mère tous les étés.",
+      "opciones": [
+        "allais",
+        "suis allée"
+      ],
+      "correcta": "allais",
+      "explicacion": "Lo cuentas como una costumbre de esa época → imparfait. «Tous les étés» lo sugiere, pero lo que decide es cómo presentas el hecho.",
+      "video": {
+        "titulo": "J'allais: una costumbre de esa época",
+        "url": "https://www.youtube.com/watch?v=Gw8ORoN_NBo",
+        "provisional": true
+      }
+    },
+    {
+      "id": "t2",
+      "grupo": "tiempo",
+      "enunciado": "Hier, je ___ le métro à 8 h.",
+      "opciones": [
+        "prenais",
+        "ai pris"
+      ],
+      "correcta": "ai pris",
+      "explicacion": "Un hecho concreto de ayer, contado como terminado → passé composé."
+    },
+    {
+      "id": "t3",
+      "grupo": "tiempo",
+      "enunciado": "Quand je suis sorti(e), il ___.",
+      "pista": "para describir el tiempo que hacía",
+      "opciones": [
+        "a neigé",
+        "neigeait"
+      ],
+      "correcta": "neigeait",
+      "explicacion": "La nieve es el escenario de la salida: describe la situación → imparfait. Il a neigé diría que empezó a nevar en ese momento."
+    },
+    {
+      "id": "t4",
+      "grupo": "tiempo",
+      "enunciado": "Je ___ quand le téléphone a sonné.",
+      "opciones": [
+        "dormais",
+        "ai dormi"
+      ],
+      "correcta": "dormais",
+      "explicacion": "La acción en curso, interrumpida por otra, va en imparfait; la que interrumpe, en passé composé."
+    },
+    {
+      "id": "f1",
+      "grupo": "formacion",
+      "enunciado": "Quand j'étais étudiant, je ___ le travail à 18 h.",
+      "opciones": [
+        "finissais",
+        "finisais"
+      ],
+      "correcta": "finissais",
+      "explicacion": "La raíz sale de «nous finissons» (finiss-), con doble s, no de «je finis»."
+    },
+    {
+      "id": "f2",
+      "grupo": "formacion",
+      "enunciado": "Le matin, je ___ du pain avec du café.",
+      "opciones": [
+        "mangais",
+        "mangeais"
+      ],
+      "correcta": "mangeais",
+      "explicacion": "Sin la e, «mangais» sonaría «mangué». La e mantiene el sonido suave de la g."
+    },
+    {
+      "id": "f3",
+      "grupo": "formacion",
+      "enunciado": "Elle ___ toujours le cours en retard.",
+      "opciones": [
+        "commençait",
+        "commencait"
+      ],
+      "correcta": "commençait",
+      "explicacion": "Sin la ç, «commencait» sonaría «comenkait». La ç mantiene el sonido de s."
+    },
+    {
+      "id": "f4",
+      "grupo": "formacion",
+      "enunciado": "Pendant la pandémie, nous ___ en ligne.",
+      "opciones": [
+        "étudions",
+        "étudiions"
+      ],
+      "correcta": "étudiions",
+      "explicacion": "Con los verbos en -ier, nous y vous llevan doble i en imparfait. «Étudions» es presente."
+    },
+    {
+      "id": "r1",
+      "grupo": "traduccion",
+      "enunciado": "À Montréal, il ___ beaucoup de neige en janvier.",
+      "opciones": [
+        "y avait",
+        "était"
+      ],
+      "correcta": "y avait",
+      "explicacion": "«Había» (que existía) se dice il y avait, no il était."
+    },
+    {
+      "id": "r2",
+      "grupo": "traduccion",
+      "enunciado": "Je ___ quand tu m'as écrit.",
+      "opciones": [
+        "étais cuisinant",
+        "cuisinais"
+      ],
+      "correcta": "cuisinais",
+      "explicacion": "«Estaba cocinando» no se traduce palabra por palabra: el imparfait solo ya lo dice (o j'étais en train de cuisiner)."
+    },
+    {
+      "id": "r3",
+      "grupo": "traduccion",
+      "enunciado": "J'___ te dire quelque chose.",
+      "opciones": [
+        "allais",
+        "allais à"
+      ],
+      "correcta": "allais",
+      "explicacion": "«Iba a decirte» lleva «a» en español; en francés, aller + infinitivo, sin preposición."
+    },
+    {
+      "id": "r4",
+      "grupo": "traduccion",
+      "enunciado": "___ deux ans que j'habitais à Montréal.",
+      "opciones": [
+        "Il faisait",
+        "Ça faisait"
+      ],
+      "correcta": "Ça faisait",
+      "explicacion": "«Hacía dos años que…» se dice ça faisait (o il y avait) deux ans que…; il faisait se usa para el clima."
+    }
+  ],
+  "refuerzos": [
+    {
+      "grupo": "tiempo",
+      "enunciado": "Pendant mon enfance, nous ___ à la plage chaque été.",
+      "opciones": [
+        "allions",
+        "sommes allés"
+      ],
+      "correcta": "allions",
+      "explicacion": "Costumbre de una época → imparfait."
+    },
+    {
+      "grupo": "tiempo",
+      "enunciado": "Samedi dernier, nous ___ à la plage.",
+      "pista": "para contar que fueron",
+      "opciones": [
+        "allions",
+        "sommes allés"
+      ],
+      "correcta": "sommes allés",
+      "explicacion": "Una vez, en un momento concreto, contado como terminado → passé composé."
+    },
+    {
+      "grupo": "formacion",
+      "enunciado": "Tu ___ souvent ta mère.",
+      "opciones": [
+        "appelais",
+        "appellais"
+      ],
+      "correcta": "appelais",
+      "explicacion": "Raíz de «nous appelons» (appel-), con una sola l."
+    },
+    {
+      "grupo": "formacion",
+      "enunciado": "Vous ___ ensemble ?",
+      "opciones": [
+        "travailiez",
+        "travailliez"
+      ],
+      "correcta": "travailliez",
+      "explicacion": "Raíz de «nous travaillons» (travaill-) + -iez."
+    },
+    {
+      "grupo": "traduccion",
+      "enunciado": "Il ___ du monde au concert.",
+      "opciones": [
+        "y avait",
+        "était"
+      ],
+      "correcta": "y avait",
+      "explicacion": "«Había gente» → il y avait du monde."
+    },
+    {
+      "grupo": "traduccion",
+      "enunciado": "Nous ___ partir quand il a commencé à pleuvoir.",
+      "opciones": [
+        "allions à",
+        "allions"
+      ],
+      "correcta": "allions",
+      "explicacion": "«Íbamos a salir» → aller + infinitivo, sin à."
+    }
+  ],
+  "ficha": {
+    "titulo": "Ficha resumen: imparfait",
+    "descripcion": "Las reglas de uso, la formación y los errores más comunes.",
+    "provisional": true
+  }
+}

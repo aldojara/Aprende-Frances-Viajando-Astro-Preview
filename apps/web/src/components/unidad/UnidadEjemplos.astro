@@ -10,7 +10,7 @@ interface Props {
 const { ejemplos, videosCortos = [] } = Astro.props;
 if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
 
-// El vídeo de tipo «ejemplo» se abre también desde su frase, en la ventana de UnidadVideosCortos.astro.
+// El vídeo de tipo «ejemplo» se abre también desde su frase, en la ventana de UnidadVideoDialogo.astro.
 const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "ejemplo" && video.frase === frase);
 ---
 

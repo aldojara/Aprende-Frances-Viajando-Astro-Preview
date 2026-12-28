@@ -7,10 +7,13 @@ interface Props {
   tieneMaterial: boolean;
   teoriaPendiente?: boolean;
   materialPendiente?: boolean;
+  tienePractica: boolean;
+  // «undefined»: el tema no lleva la pestaña de vídeos cortos.
+  videosCortos?: "listos" | "pendientes";
   defaultTab: string;
 }
 
-const { unidad, tieneTeoria, tieneMaterial, teoriaPendiente, materialPendiente, defaultTab } = Astro.props;
+const { unidad, tieneTeoria, tieneMaterial, teoriaPendiente, materialPendiente, tienePractica, videosCortos, defaultTab } = Astro.props;
 
 function formaCortaError(mal: string): string {
   const palabras = mal.trim().replace(/[.!?]+$/, "").split(/\s+/);
@@ -61,6 +64,15 @@ if (tieneTeoria) {
 
 if (teoriaPendiente) {
   tabTocs.push({ tabId: "teoria", tabLabel: "Teoría", items: [{ id: "teoria-pendiente", label: "Próximamente" }] });
+}
+
+// Pestaña Vídeos cortos
+if (videosCortos) {
+  tabTocs.push({
+    tabId: "videos",
+    tabLabel: "Vídeos cortos",
+    items: [videosCortos === "listos" ? { id: "videos-cortos", label: "Vídeos cortos" } : { id: "videos-pendiente", label: "Próximamente" }],
+  });
 }
 
 // 2. Pestaña Aprende la regla
@@ -134,14 +146,11 @@ const itemsContexto: TocItem[] = [];
 if (unidad.ejemplos && unidad.ejemplos.items && unidad.ejemplos.items.length > 0) {
   itemsContexto.push({ id: "ejemplos", label: unidad.ejemplos.titulo || "Ejemplos en contexto" });
 }
-if (unidad.videosCortos && unidad.videosCortos.length > 0) {
-  itemsContexto.push({ id: "videos-cortos", label: "Vídeos cortos" });
-}
 if (unidad.aplicacion) {
   // Ronda 6 requisito 5: cambia «Tu turno (producción)» por «Tu turno» en el índice
   itemsContexto.push({ id: "aplicacion", label: "Tu turno" });
 }
-if (unidad.practica) {
+if (tienePractica) {
   itemsContexto.push({ id: "practica", label: "Práctica interactiva" });
 }
 if (unidad.captacion) {
@@ -150,7 +159,7 @@ if (unidad.captacion) {
 if (unidad.relacionados && unidad.relacionados.length > 0) {
   itemsContexto.push({ id: "relacionados", label: "Sigue aprendiendo" });
 }
-tabTocs.push({ tabId: "contexto", tabLabel: unidad.practica ? "En contexto y práctica" : "En contexto", items: itemsContexto });
+tabTocs.push({ tabId: "contexto", tabLabel: tienePractica ? "En contexto y práctica" : "En contexto", items: itemsContexto });
 
 // 5. Pestaña Material adicional
 if (tieneMaterial) {

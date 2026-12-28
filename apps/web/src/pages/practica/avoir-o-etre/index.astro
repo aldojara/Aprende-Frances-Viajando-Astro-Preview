@@ -17,25 +17,24 @@ import {
   VIDEO_PROVISIONAL,
   videoPorEjercicio,
 } from "../../../data/practicaAvoirEtreOpcion3";
-import type { Unidad } from "../../../data/unidades/tipos";
-import { videosCortosDe, type VideoCortoListo } from "../../../data/unidades/videosCortos";
+import videosDeFrases from "../../../data/practicaAvoirEtreVideos.json";
+import { prepararVideo, type VideoYouTube } from "../../../data/youtube";
 import { URL_FORMULARIOS } from "../../../utils/formularios";
 import { withBase } from "../../../utils/paths";
 
 // Con PUBLIC_FORMULARIOS_URL, los tres formularios guardan y envían de verdad (modo de prueba).
 const conectado = Boolean(URL_FORMULARIOS);
 
-// Vídeos cortos de tipo «practica»: se escriben una vez, en el archivo de datos de su tema, y salen aquí al fallar.
-const archivosTemas = import.meta.glob<Record<string, unknown>>("../../../data/unidades/*.ts", { eager: true });
-const cortoPorEjercicio = new Map<string, VideoCortoListo>();
-for (const valor of Object.values(archivosTemas).flatMap((archivo) => Object.values(archivo))) {
-  if (!valor || typeof valor !== "object" || !("slug" in valor)) continue;
-  for (const video of videosCortosDe(valor as Unidad)) {
-    if (video.tipo !== "practica" || !video.ejercicio) continue;
-    if (cortoPorEjercicio.has(video.ejercicio)) throw new Error(`El ejercicio «${video.ejercicio}» tiene dos vídeos cortos.`);
-    cortoPorEjercicio.set(video.ejercicio, video);
-  }
-}
+// Vídeo de YouTube de cada frase, que sale solo al fallarla: { "p2": { "titulo", "url" } }.
+const cortoPorEjercicio = new Map(
+  Object.entries(videosDeFrases as Record<string, VideoYouTube>).map(([id, video]) => {
+    const fallo = (motivo: string): never => {
+      throw new Error(`¿Avoir o être?, vídeo de la frase «${id}»: ${motivo}`);
+    };
+    if (!ejercicios.some((ejercicio) => ejercicio.id === id)) fallo("la frase no existe.");
+    return [id, prepararVideo(video, fallo)] as const;
+  }),
+);
 
 const pdf = withBase(fichaPdf);
 const urlRetoInicial = `${withBase("/practica/avoir-o-etre/reto/")}?orden=${ordenEstandar.join("-")}&variante=opcion-3-diseno-d`;
@@ -1464,23 +1463,6 @@ const partes = (enunciado: string) => {
     border: 0;
   }
 
-  /* Ejercicio al que se llega desde la tarjeta de un vídeo corto */
-  .c-practica-contenedor :global(.pregunta.es-destino) {
-    scroll-margin-top: 6rem;
-  }
-
-  .c-practica-contenedor :global(.pregunta.es-destino fieldset) {
-    border-color: var(--b-oro);
-    box-shadow: 0 0 0 3px var(--b-oro-claro);
-  }
-
-  .c-practica-contenedor :global(.nota-destino) {
-    margin: 0 0 0.5rem;
-    color: #6b4c00;
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-
   /* Vídeo a la izquierda y reto a la derecha; el vídeo abierto ocupa la fila de abajo */
   .c-acciones-error {
     display: grid;
@@ -2738,24 +2720,6 @@ const partes = (enunciado: string) => {
       if (pendiente) pendiente.hidden = false;
     });
   });
-
-  // Llegada desde la tarjeta de un vídeo corto (#ejercicio-p2): señala el ejercicio, sin decir la solución.
-  const irAlEjercicio = () => {
-    const id = window.location.hash.match(/^#ejercicio-(\w+)$/)?.[1];
-    const pregunta = id && document.querySelector<HTMLElement>(`[data-practica] [data-pregunta="${id}"]`);
-    if (!pregunta) return;
-    document.querySelectorAll(".pregunta.es-destino").forEach((p) => p.classList.remove("es-destino"));
-    document.querySelector(".nota-destino")?.remove();
-    const nota = document.createElement("p");
-    nota.className = "nota-destino";
-    nota.textContent = "Esta es la frase del vídeo. Elige tu respuesta y pulsa «Corregir».";
-    pregunta.prepend(nota);
-    pregunta.classList.add("es-destino");
-    pregunta.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
-    pregunta.scrollIntoView({ behavior: "instant", block: "start" });
-  };
-  irAlEjercicio();
-  window.addEventListener("hashchange", irAlEjercicio);
 
   vacias.forEach((item) => {
     item.querySelector<HTMLButtonElement>("[data-responder]")?.addEventListener("click", () => {

@@ -125,6 +125,7 @@ export const passeCompose: Unidad = {
     titulo: "¿Avoir o être?",
     texto: "¿Dudas entre avoir y être? Practica con frases reales y corrección al momento.",
     url: "/practica/avoir-o-etre/",
+    propia: true,
   },
 
   gruposErrores: [
@@ -224,17 +225,6 @@ export const passeCompose: Unidad = {
       { fr: "Tu as déjà goûté la poutine ?", es: "¿Ya probaste la poutine?", nota: "déjà entre el auxiliar y el participio" },
     ],
   },
-
-  // MUESTRA: vídeo provisional (el vídeo de teoría ocupa el sitio del corto). No publicar así.
-  videosCortos: [
-    {
-      tipo: "practica",
-      titulo: "Elle a sorti la voiture: ¿por qué avoir?",
-      url: "https://www.youtube.com/watch?v=QoonSm52zcc",
-      ejercicio: "p2",
-      provisional: true,
-    },
-  ],
 
   aplicacion: {
     consigna: "Cuenta tu semana pasada en 5 frases.",

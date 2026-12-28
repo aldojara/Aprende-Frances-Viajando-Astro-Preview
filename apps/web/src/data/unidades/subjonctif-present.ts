@@ -205,23 +205,6 @@ export const subjonctifPresent: Unidad = {
     ],
   },
 
-  // MUESTRA: vídeos provisionales (el vídeo de teoría del passé composé ocupa el sitio de los cortos). No publicar así.
-  videosCortos: [
-    {
-      tipo: "ejemplo",
-      titulo: "¿Por qué «quand je serai» y no «quand je sois»?",
-      url: "https://www.youtube.com/watch?v=QoonSm52zcc",
-      frase: "Quand je serai à Montréal, je t'appellerai.",
-      provisional: true,
-    },
-    {
-      tipo: "tip",
-      titulo: "«Espérer que» no lleva subjuntivo",
-      url: "https://www.youtube.com/watch?v=QoonSm52zcc",
-      provisional: true,
-    },
-  ],
-
   aplicacion: {
     consigna: "Escribe 5 consejos o deseos para alguien que se prepara para un cambio importante (un examen, una mudanza, un trabajo nuevo).",
     requisitos: [
