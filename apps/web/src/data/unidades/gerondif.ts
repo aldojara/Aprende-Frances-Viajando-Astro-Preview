@@ -16,6 +16,11 @@ export const gerondif: Unidad = {
       { es: "Vi a Marie al salir del cine (yo salía).", fr: "J'ai vu Marie en sortant du cinéma." },
     ],
   },
+  videoTeoria: {
+    url: "https://www.youtube.com/watch?v=iPVaIZuIKyQ",
+    titulo: "Gérondif en francés: cómo formarlo y cuándo usarlo",
+  },
+
   usos: [
     { titulo: "Simultaneidad", ejemplo: "En sortant du métro, Teresa a appelé sa voisine.", nota: "Teresa llamó a su vecina mientras salía del metro." },
     { titulo: "Manera o medio", ejemplo: "Elle apprend de nouveaux mots en lisant les journaux.", nota: "La lectura es el medio para aprender palabras." },
