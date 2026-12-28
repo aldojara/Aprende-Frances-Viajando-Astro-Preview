@@ -225,6 +225,17 @@ export const passeCompose: Unidad = {
     ],
   },
 
+  // MUESTRA: vídeo provisional (el vídeo de teoría ocupa el sitio del corto). No publicar así.
+  videosCortos: [
+    {
+      tipo: "practica",
+      titulo: "Elle a sorti la voiture: ¿por qué avoir?",
+      url: "https://www.youtube.com/watch?v=QoonSm52zcc",
+      ejercicio: "p2",
+      provisional: true,
+    },
+  ],
+
   aplicacion: {
     consigna: "Cuenta tu semana pasada en 5 frases.",
     requisitos: ["un verbo con être", "un verbo pronominal", "una negación", "una expresión de tiempo"],

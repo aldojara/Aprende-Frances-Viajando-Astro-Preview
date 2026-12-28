@@ -17,11 +17,25 @@ import {
   VIDEO_PROVISIONAL,
   videoPorEjercicio,
 } from "../../../data/practicaAvoirEtreOpcion3";
+import type { Unidad } from "../../../data/unidades/tipos";
+import { videosCortosDe, type VideoCortoListo } from "../../../data/unidades/videosCortos";
 import { URL_FORMULARIOS } from "../../../utils/formularios";
 import { withBase } from "../../../utils/paths";
 
 // Con PUBLIC_FORMULARIOS_URL, los tres formularios guardan y envían de verdad (modo de prueba).
 const conectado = Boolean(URL_FORMULARIOS);
+
+// Vídeos cortos de tipo «practica»: se escriben una vez, en el archivo de datos de su tema, y salen aquí al fallar.
+const archivosTemas = import.meta.glob<Record<string, unknown>>("../../../data/unidades/*.ts", { eager: true });
+const cortoPorEjercicio = new Map<string, VideoCortoListo>();
+for (const valor of Object.values(archivosTemas).flatMap((archivo) => Object.values(archivo))) {
+  if (!valor || typeof valor !== "object" || !("slug" in valor)) continue;
+  for (const video of videosCortosDe(valor as Unidad)) {
+    if (video.tipo !== "practica" || !video.ejercicio) continue;
+    if (cortoPorEjercicio.has(video.ejercicio)) throw new Error(`El ejercicio «${video.ejercicio}» tiene dos vídeos cortos.`);
+    cortoPorEjercicio.set(video.ejercicio, video);
+  }
+}
 
 const pdf = withBase(fichaPdf);
 const urlRetoInicial = `${withBase("/practica/avoir-o-etre/reto/")}?orden=${ordenEstandar.join("-")}&variante=opcion-3-diseno-d`;
@@ -197,7 +211,8 @@ const partes = (enunciado: string) => {
               {
                 ejercicios.map((ejercicio, indice) => {
                   const { antes, despues } = partes(ejercicio.enunciado);
-                  const video = videoPorEjercicio[ejercicio.id];
+                  const corto = cortoPorEjercicio.get(ejercicio.id);
+                  const video = corto ? undefined : videoPorEjercicio[ejercicio.id];
                   const ayuda = ayudas[ejercicio.tipo];
                   return (
                     <li class="error c-error-card" data-fallo={ejercicio.id} data-tipo={ejercicio.tipo} hidden>
@@ -256,7 +271,7 @@ const partes = (enunciado: string) => {
                              El vídeo abierto aparece debajo de la fila, antes del formulario. -->
                         <div class="c-acciones-error">
                           <!-- Vídeo opcional y plegado: al abrirlo aparece aquí, antes de la invitación -->
-                          {video && (
+                          {(video || corto) && (
                             <button
                               class="b-video c-video-boton"
                               type="button"
@@ -269,13 +284,21 @@ const partes = (enunciado: string) => {
                               </span>
                               <span class="b-video-texto">
                                 <strong>Ver el vídeo de este error</strong>
-                                {video === VIDEO_PROVISIONAL && <span>Vista previa con el vídeo provisional</span>}
+                                {(corto?.provisional || video === VIDEO_PROVISIONAL) && <span>Vista previa con el vídeo provisional</span>}
                               </span>
                             </button>
                           )}
-                          <p class="aviso-video" data-video-pendiente hidden={Boolean(video)}>
+                          <p class="aviso-video" data-video-pendiente hidden={Boolean(video || corto)}>
                             Vídeo pendiente: el clip de este ejemplo está en preparación.
                           </p>
+                          {corto && (
+                            <div class="error-video-zona c-video-zona" id={`video-${ejercicio.id}`} data-video-zona hidden>
+                              <div class="c-corto-marco" data-corto-id={corto.youtubeId} data-corto-titulo={corto.titulo} />
+                              {corto.provisional && (
+                                <p class="aviso-video">Vídeo provisional: aquí irá el vídeo corto definitivo.</p>
+                              )}
+                            </div>
+                          )}
                           {video && (
                             <div class="error-video-zona c-video-zona" id={`video-${ejercicio.id}`} data-video-zona hidden>
                               <video class="error-video" controls playsinline preload="metadata" src={withBase(video)} data-video />
@@ -1424,6 +1447,40 @@ const partes = (enunciado: string) => {
     box-shadow: var(--sombra-media);
   }
 
+  .c-corto-marco {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 9 / 16;
+    border-radius: 16px;
+    background: #000000;
+    box-shadow: var(--sombra-media);
+    overflow: hidden;
+  }
+
+  .c-corto-marco :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Ejercicio al que se llega desde la tarjeta de un vídeo corto */
+  .c-practica-contenedor :global(.pregunta.es-destino) {
+    scroll-margin-top: 6rem;
+  }
+
+  .c-practica-contenedor :global(.pregunta.es-destino fieldset) {
+    border-color: var(--b-oro);
+    box-shadow: 0 0 0 3px var(--b-oro-claro);
+  }
+
+  .c-practica-contenedor :global(.nota-destino) {
+    margin: 0 0 0.5rem;
+    color: #6b4c00;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
   /* Vídeo a la izquierda y reto a la derecha; el vídeo abierto ocupa la fila de abajo */
   .c-acciones-error {
     display: grid;
@@ -2508,6 +2565,7 @@ const partes = (enunciado: string) => {
 
   const plegarVideos = () => {
     pausarVideos();
+    document.querySelectorAll<HTMLElement>("[data-corto-id]").forEach((marco) => marco.replaceChildren());
     document.querySelectorAll<HTMLElement>("[data-ayuda-zona] [data-video-zona]").forEach((z) => (z.hidden = true));
     document
       .querySelectorAll<HTMLElement>("[data-ayuda-zona] [data-ver-video]")
@@ -2644,10 +2702,26 @@ const partes = (enunciado: string) => {
     const verVideo = item.querySelector<HTMLButtonElement>("[data-ver-video]");
     const zonaVideo = item.querySelector<HTMLElement>("[data-video-zona]");
     verVideo?.addEventListener("click", () => {
-      if (!video || !zonaVideo) return;
+      if (!zonaVideo) return;
       const abrir = zonaVideo.hidden;
       zonaVideo.hidden = !abrir;
       verVideo.setAttribute("aria-expanded", String(abrir));
+      const marco = zonaVideo.querySelector<HTMLElement>("[data-corto-id]");
+      if (marco) {
+        // Vídeo corto de YouTube: se carga al abrirlo y se quita al cerrarlo.
+        marco.replaceChildren();
+        if (!abrir) return;
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${marco.dataset.cortoId}?autoplay=1&playsinline=1&rel=0`;
+        iframe.title = marco.dataset.cortoTitulo ?? "Vídeo de este error";
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        marco.append(iframe);
+        track("video_play", { ejercicio: id });
+        zonaVideo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      if (!video) return;
       if (!abrir) {
         video.pause();
         return;
@@ -2664,6 +2738,24 @@ const partes = (enunciado: string) => {
       if (pendiente) pendiente.hidden = false;
     });
   });
+
+  // Llegada desde la tarjeta de un vídeo corto (#ejercicio-p2): señala el ejercicio, sin decir la solución.
+  const irAlEjercicio = () => {
+    const id = window.location.hash.match(/^#ejercicio-(\w+)$/)?.[1];
+    const pregunta = id && document.querySelector<HTMLElement>(`[data-practica] [data-pregunta="${id}"]`);
+    if (!pregunta) return;
+    document.querySelectorAll(".pregunta.es-destino").forEach((p) => p.classList.remove("es-destino"));
+    document.querySelector(".nota-destino")?.remove();
+    const nota = document.createElement("p");
+    nota.className = "nota-destino";
+    nota.textContent = "Esta es la frase del vídeo. Elige tu respuesta y pulsa «Corregir».";
+    pregunta.prepend(nota);
+    pregunta.classList.add("es-destino");
+    pregunta.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    pregunta.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  irAlEjercicio();
+  window.addEventListener("hashchange", irAlEjercicio);
 
   vacias.forEach((item) => {
     item.querySelector<HTMLButtonElement>("[data-responder]")?.addEventListener("click", () => {

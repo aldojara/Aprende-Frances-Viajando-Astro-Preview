@@ -1,0 +1,337 @@
+---
+// Bloque «Vídeos cortos» y ventana del reproductor (la usa también «Ver explicación» en los ejemplos).
+// YouTube solo se carga al abrir un vídeo. Las tarjetas de práctica no llevan el vídeo ni su título:
+// así no revelan la solución.
+import { TIPOS_VIDEO_CORTO, enlaceEjercicio, type VideoCortoListo } from "../../data/unidades/videosCortos";
+import { withBase } from "../../utils/paths";
+
+interface Props {
+  videos: VideoCortoListo[];
+}
+
+const { videos } = Astro.props;
+const VISIBLES = 4;
+const ocultos = Math.max(0, videos.length - VISIBLES);
+---
+
+<section class="u-seccion u-cortos" id="videos-cortos" aria-labelledby="videos-cortos-titulo">
+  <p class="u-cortos-eyebrow">Una idea en cada vídeo</p>
+  <h2 id="videos-cortos-titulo" class="u-cortos-titulo">Vídeos cortos</h2>
+
+  <ul class="u-cortos-lista" id="videos-cortos-lista">
+    {
+      videos.map((video, i) => {
+        const { etiqueta, accion, color } = TIPOS_VIDEO_CORTO[video.tipo];
+        const esPractica = video.tipo === "practica";
+        const [antes, despues = ""] = (video.enunciado ?? "").split("___");
+        return (
+          <li class:list={[{ "u-corto-extra": i >= VISIBLES }]} hidden={i >= VISIBLES}>
+            <a
+              class="u-corto"
+              style={`--corto-color: ${color}`}
+              href={esPractica ? withBase(enlaceEjercicio(video.ejercicio!)) : video.url}
+              data-corto={esPractica ? undefined : video.youtubeId}
+              data-corto-titulo={esPractica ? undefined : video.titulo}
+              data-corto-provisional={video.provisional && !esPractica ? "" : undefined}
+            >
+              <span class="u-corto-etiqueta">{etiqueta}</span>
+              {esPractica ? (
+                <span class="u-corto-texto" lang="fr">
+                  {antes}
+                  <span class="u-corto-hueco">
+                    <span class="u-solo-lector">(hueco)</span>
+                  </span>
+                  {despues}
+                </span>
+              ) : (
+                <span class="u-corto-texto">{video.titulo}</span>
+              )}
+              {video.provisional && <span class="u-corto-provisional">Vídeo provisional</span>}
+              <span class="u-corto-accion">
+                <span aria-hidden="true">{esPractica ? "✎" : "▶"}</span> {accion}
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  {
+    ocultos > 0 && (
+      <button class="u-cortos-mas" type="button" aria-controls="videos-cortos-lista" data-cortos-mas>
+        Ver más ({ocultos})
+      </button>
+    )
+  }
+
+  <dialog class="u-corto-dialogo" aria-labelledby="corto-dialogo-titulo" data-corto-dialogo>
+    <div class="u-corto-dialogo-cabecera">
+      <p id="corto-dialogo-titulo" data-corto-dialogo-titulo></p>
+      <button type="button" aria-label="Cerrar el vídeo" data-corto-cerrar>×</button>
+    </div>
+    <p class="u-corto-dialogo-aviso" data-corto-dialogo-aviso hidden>
+      Vídeo provisional: aquí irá el vídeo corto definitivo.
+    </p>
+    <div class="u-corto-marco" data-corto-marco></div>
+  </dialog>
+</section>
+
+<noscript>
+  <style>
+    .u-corto-extra[hidden] {
+      display: list-item !important;
+    }
+    .u-cortos-mas {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  const dialogo = document.querySelector<HTMLDialogElement>("[data-corto-dialogo]");
+  const marco = dialogo?.querySelector<HTMLElement>("[data-corto-marco]");
+  const titulo = dialogo?.querySelector<HTMLElement>("[data-corto-dialogo-titulo]");
+  const aviso = dialogo?.querySelector<HTMLElement>("[data-corto-dialogo-aviso]");
+
+  if (dialogo && marco && titulo && aviso) {
+    document.querySelectorAll<HTMLAnchorElement>("a[data-corto]").forEach((enlace) => {
+      enlace.addEventListener("click", (evento) => {
+        // Abrir en otra pestaña sigue funcionando como en cualquier enlace.
+        if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+        evento.preventDefault();
+        const nombre = enlace.dataset.cortoTitulo ?? "";
+        titulo.textContent = nombre;
+        aviso.hidden = enlace.dataset.cortoProvisional === undefined;
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${enlace.dataset.corto}?autoplay=1&playsinline=1&rel=0`;
+        iframe.title = nombre;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        marco.replaceChildren(iframe);
+        dialogo.showModal();
+      });
+    });
+
+    // Al cerrar (botón, tecla Escape o clic fuera) se quita el vídeo para que deje de sonar.
+    dialogo.addEventListener("close", () => marco.replaceChildren());
+    dialogo.querySelector("[data-corto-cerrar]")?.addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("click", (evento) => {
+      if (evento.target === dialogo) dialogo.close();
+    });
+  }
+
+  document.querySelector<HTMLButtonElement>("[data-cortos-mas]")?.addEventListener("click", (evento) => {
+    const extras = document.querySelectorAll<HTMLElement>(".u-corto-extra");
+    extras.forEach((item) => (item.hidden = false));
+    extras[0]?.querySelector("a")?.focus();
+    (evento.currentTarget as HTMLElement).hidden = true;
+  });
+</script>
+
+<style>
+  .u-seccion {
+    scroll-margin-top: var(--u-scroll-margin, 9.25rem);
+  }
+
+  .u-cortos-eyebrow {
+    margin: 0 0 0.35rem;
+    color: var(--color-blue, #0055a4);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .u-cortos-titulo {
+    margin: 0 0 1rem;
+    color: var(--color-blue-dark, #0b2f55);
+    font-family: var(--font-display, "Playfair Display", Georgia, serif);
+    font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+    line-height: 1.2;
+  }
+
+  .u-cortos-lista {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .u-corto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 15rem;
+    padding: 0.9rem;
+    border: 1px solid var(--color-border, #e2ded7);
+    border-top: 5px solid var(--corto-color);
+    border-radius: var(--radius-md, 0.875rem);
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(11, 47, 85, 0.05);
+    color: var(--color-blue-dark, #0b2f55);
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .u-corto:hover {
+    box-shadow: 0 8px 22px rgba(11, 47, 85, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .u-corto:focus-visible,
+  .u-cortos-mas:focus-visible {
+    outline: 3px solid var(--color-blue, #0055a4);
+    outline-offset: 2px;
+  }
+
+  .u-corto-etiqueta {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--corto-color);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .u-corto-texto {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
+  .u-corto-hueco {
+    display: inline-block;
+    width: 2.75rem;
+    border-bottom: 2px solid var(--corto-color);
+  }
+
+  .u-solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .u-corto-provisional {
+    align-self: flex-start;
+    padding: 0.15rem 0.5rem;
+    border: 1px dashed #8b6508;
+    border-radius: 0.35rem;
+    background: #fff6dc;
+    color: #6b4c00;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .u-corto-accion {
+    margin-top: auto;
+    color: var(--corto-color);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .u-cortos-mas {
+    display: block;
+    min-height: 2.75rem;
+    margin: 1rem auto 0;
+    padding: 0.5rem 1.4rem;
+    border: 1px solid var(--color-blue, #0055a4);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-blue, #0055a4);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .u-cortos-mas[hidden],
+  .u-cortos-lista > li[hidden] {
+    display: none;
+  }
+
+  .u-corto-dialogo {
+    box-sizing: border-box;
+    /* El ancho se ajusta para que el vídeo vertical entre entero en la pantalla. */
+    width: min(calc(100vw - 2rem), 24rem, calc((100dvh - 10rem) * 9 / 16 + 1.5rem));
+    min-width: min(calc(100vw - 2rem), 16rem);
+    max-width: none;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  }
+
+  .u-corto-dialogo::backdrop {
+    background: rgba(7, 31, 56, 0.75);
+  }
+
+  .u-corto-dialogo-cabecera {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .u-corto-dialogo-cabecera p {
+    margin: 0;
+    padding-top: 0.5rem;
+    color: var(--color-blue-dark, #0b2f55);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .u-corto-dialogo-cabecera button {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-surface-soft, #efede8);
+    color: var(--color-blue-dark, #0b2f55);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .u-corto-dialogo-aviso {
+    margin: 0 0 0.5rem;
+    color: #6b4c00;
+    font-size: 0.82rem;
+  }
+
+  .u-corto-marco {
+    aspect-ratio: 9 / 16;
+    border-radius: 0.75rem;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  .u-corto-marco :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (max-width: 900px) {
+    .u-cortos-lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .u-corto {
+      min-height: 13rem;
+    }
+  }
+</style>

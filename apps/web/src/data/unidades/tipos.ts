@@ -1,6 +1,8 @@
 // Estructura de una unidad (lección + práctica). La plantilla de unidad recibe estos datos;
 // cada tema nuevo es solo un archivo de datos más. Los bloques opcionales no se muestran si faltan.
 
+import type { VideoCorto } from "./videosCortos";
+
 export interface Tabla {
   cabeceras: string[];
   filas: string[][];
@@ -89,6 +91,8 @@ export interface Unidad {
   tarjetasDidacticas?: TarjetaDidactica[];
 
   ejemplos: { titulo?: string; intro?: string; items: { fr: string; es: string; nota?: string }[] };
+  // Vídeos verticales de YouTube Shorts (formato en videosCortos.ts). Sin vídeos, el bloque no se muestra.
+  videosCortos?: VideoCorto[];
   aplicacion?: { consigna: string; requisitos?: string[]; modelo: string };
   captacion?: { titulo: string; texto: string; boton: string; url: string };
   resumen: string[];

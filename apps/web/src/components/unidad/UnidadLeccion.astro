@@ -10,6 +10,7 @@ import UnidadConsulta from "./UnidadConsulta.astro";
 import UnidadPractica from "./UnidadPractica.astro";
 import UnidadErrores from "./UnidadErrores.astro";
 import UnidadEjemplos from "./UnidadEjemplos.astro";
+import UnidadVideosCortos from "./UnidadVideosCortos.astro";
 import UnidadAplicacion from "./UnidadAplicacion.astro";
 import UnidadCaptacion from "./UnidadCaptacion.astro";
 import UnidadResumen from "./UnidadResumen.astro";
@@ -18,6 +19,7 @@ import UnidadStickyPractica from "./UnidadStickyPractica.astro";
 import UnidadMaterialAdicional from "./UnidadMaterialAdicional.astro";
 import UnidadIndiceContextual from "./UnidadIndiceContextual.astro";
 import UnidadPestanaPendiente from "./UnidadPestanaPendiente.astro";
+import { videosCortosDe } from "../../data/unidades/videosCortos";
 
 interface Props {
   unidad: Unidad;
@@ -27,6 +29,8 @@ interface Props {
 }
 
 const { unidad, mostrarPestanasPendientes = false } = Astro.props;
+
+const videosCortos = videosCortosDe(unidad);
 
 // Ronda 4: Condiciones de pestañas
 const tieneTeoria = Boolean(unidad.videoTeoria);
@@ -238,8 +242,10 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         >
           <div class="u-panel-flujo">
             {unidad.ejemplos && unidad.ejemplos.items && unidad.ejemplos.items.length > 0 && (
-              <UnidadEjemplos ejemplos={unidad.ejemplos} />
+              <UnidadEjemplos ejemplos={unidad.ejemplos} videosCortos={videosCortos} />
             )}
+
+            {videosCortos.length > 0 && <UnidadVideosCortos videos={videosCortos} />}
 
             {unidad.aplicacion && <UnidadAplicacion aplicacion={unidad.aplicacion} />}
 

@@ -134,6 +134,9 @@ const itemsContexto: TocItem[] = [];
 if (unidad.ejemplos && unidad.ejemplos.items && unidad.ejemplos.items.length > 0) {
   itemsContexto.push({ id: "ejemplos", label: unidad.ejemplos.titulo || "Ejemplos en contexto" });
 }
+if (unidad.videosCortos && unidad.videosCortos.length > 0) {
+  itemsContexto.push({ id: "videos-cortos", label: "Vídeos cortos" });
+}
 if (unidad.aplicacion) {
   // Ronda 6 requisito 5: cambia «Tu turno (producción)» por «Tu turno» en el índice
   itemsContexto.push({ id: "aplicacion", label: "Tu turno" });
