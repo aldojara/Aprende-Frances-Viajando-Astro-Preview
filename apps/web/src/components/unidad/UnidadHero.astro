@@ -3,13 +3,16 @@ import type { Unidad } from "../../data/unidades/tipos";
 
 interface Props {
   unidad: Unidad;
+  // En la página de una práctica, el título principal es el de la práctica y el botón de practicar sobra.
+  enPractica?: boolean;
 }
 
-const { unidad } = Astro.props;
-const tienePractica = Boolean(unidad.practica);
+const { unidad, enPractica = false } = Astro.props;
+const tienePractica = Boolean(unidad.practica) && !enPractica;
+const Titulo = enPractica ? "p" : "h1";
 ---
 
-<header class="u-hero">
+<header class:list={["u-hero", { "u-hero-practica": enPractica }]}>
   <div class="u-hero-inner">
     <div class="u-hero-meta">
       <span class="u-pill u-pill-tema">Gramática francesa</span>
@@ -43,7 +46,7 @@ const tienePractica = Boolean(unidad.practica);
 
     <div class="u-hero-main-row">
       <div class="u-hero-texto-wrap">
-        <h1 class="u-hero-titulo">{unidad.titulo}</h1>
+        <Titulo class="u-hero-titulo">{unidad.titulo}</Titulo>
         {unidad.objetivo && <p class="u-hero-objetivo">{unidad.objetivo}</p>}
       </div>
 
@@ -200,6 +203,24 @@ const tienePractica = Boolean(unidad.practica);
       flex-direction: column;
       align-items: flex-start;
       gap: 0.85rem;
+    }
+
+    /* En una práctica, lo primero son las frases */
+    .u-hero-practica {
+      padding-block: 0.85rem 0.95rem;
+    }
+
+    .u-hero-practica .u-hero-inner {
+      gap: 0.45rem;
+    }
+
+    .u-hero-practica .u-hero-titulo {
+      font-size: 1.5rem;
+    }
+
+    .u-hero-practica .u-pill-tiempo,
+    .u-hero-practica .u-hero-objetivo {
+      display: none;
     }
 
     .u-hero-btn-wrap {

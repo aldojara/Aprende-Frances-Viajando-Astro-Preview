@@ -4,7 +4,7 @@
 import type { Ejercicio, PracticaLista } from "../../data/practicas";
 import { withBase } from "../../utils/paths";
 import FichaPorCorreo from "./FichaPorCorreo.astro";
-import MigasPractica from "./MigasPractica.astro";
+import PracticaMarco from "./PracticaMarco.astro";
 import RetoFormulario from "./RetoFormulario.astro";
 
 interface Props {
@@ -20,67 +20,12 @@ const enlaceLeccion = (grupo: string) => `${urlTema}#${gruposDelTema.has(grupo) 
 const idTeoria = unidad.videoTeoria?.url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1];
 
 const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
-const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
-const mensajeTutor = [
-  `Completa ${cuantos(frases.length, "frase", "frases")}`,
-  grupos.length > 1 ? ` en ${grupos.length} grupos de errores.` : ".",
-  ` Si fallas alguna, te explico la razón${refuerzos.length ? " y te doy un ejercicio más para comprobarlo" : ""}.`,
-].join("");
 ---
 
-<main class="practica-modulo" data-practica-root>
-  <section class="practica-hero">
-    <div class="practica-container">
-      <MigasPractica tema={unidad.titulo} urlTema={urlTema} practica="Práctica" />
-
-      <div class="practica-hero-cabeza">
-        <div class="practica-badges">
-          <span class="badge-tipo">Práctica interactiva · {unidad.nivel.join(" · ")}</span>
-        </div>
-        <h1 class="practica-titulo">{practica.titulo}</h1>
-        <p class="practica-subtitulo">{practica.descripcion}</p>
-      </div>
-
-      <div class="practica-hero-tutor">
-        <div class="tutor-avatar-wrap">
-          <span aria-hidden="true">👨‍🏫</span>
-        </div>
-        <div class="tutor-bocadillo">
-          <p class="tutor-mensaje">{mensajeTutor}</p>
-        </div>
-      </div>
-
-      {
-        ficha && (
-          <div class="practica-hero-acciones">
-            <button type="button" class="btn-ficha-pdf" aria-haspopup="dialog" data-abrir-ficha>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
-              <span>Descargar la ficha en PDF</span>
-            </button>
-          </div>
-        )
-      }
-    </div>
-  </section>
-
-  <div class="practica-container" id="practica">
-    <div class="practica-progreso-barra">
-      <div class="progreso-texto">
-        <span class="progreso-label">Tu progreso:</span>
-        <strong class="progreso-cuenta" data-progreso-cuenta>0 de {frases.length} respondidas</strong>
-      </div>
-      <div class="progreso-track" aria-hidden="true">
-        <div class="progreso-fill" data-progreso-fill style="width: 0%;"></div>
-      </div>
-    </div>
-
-    <div class="practica-encabezado-lista">
-      <h2>Frases para resolver</h2>
-      <p class="practica-instrucciones">
-        Elige la opción correcta para cada espacio.
-        {grupos.length > 1 && " Puedes corregir cada grupo por separado o toda la práctica a la vez."}
-      </p>
-    </div>
+<PracticaMarco unidad={unidad} titulo={practica.titulo} numFrases={frases.length} ficha={ficha && "Descargar la ficha en PDF"}>
+  <div class="practica-modulo" data-practica-root>
+    <section id="practica" aria-labelledby="ejercicios-titulo">
+    <h2 id="ejercicios-titulo" class="visually-hidden">Ejercicios</h2>
 
     {
       grupos.map((grupo) => (
@@ -238,8 +183,9 @@ const mensajeTutor = [
       <button type="button" class="btn-primario" data-corregir-todo>Corregir toda la práctica</button>
       <button type="button" class="btn-ghost" data-reintentar>Empezar de nuevo</button>
     </div>
+    </section>
 
-    <section class="practica-resumen-global card-bloque" aria-labelledby="resumen-titulo" data-resumen hidden>
+    <section class="practica-resumen-global card-bloque" id="resultado" aria-labelledby="resumen-titulo" data-resumen hidden>
       <h2 id="resumen-titulo" class="resumen-titulo" tabindex="-1">Tu resultado</h2>
       <p class="resumen-sub" data-resumen-texto></p>
       <div class="resumen-grupos-mini-grid">
@@ -276,10 +222,10 @@ const mensajeTutor = [
         </section>
       )
     }
-  </div>
 
-  {ficha && <FichaPorCorreo ficha={ficha} />}
-</main>
+    {ficha && <FichaPorCorreo ficha={ficha} />}
+  </div>
+</PracticaMarco>
 
 <script>
   const raiz = document.querySelector<HTMLElement>("[data-practica-root]");
@@ -295,8 +241,8 @@ const mensajeTutor = [
 
     const actualizarProgreso = () => {
       const respondidas = frases.filter(elegida).length;
-      $(raiz, "[data-progreso-cuenta]")!.textContent = `${respondidas} de ${frases.length} respondidas`;
-      $(raiz, "[data-progreso-fill]")!.style.width = `${(respondidas / frases.length) * 100}%`;
+      $(document, "[data-progreso-cuenta]")!.textContent = `${respondidas} de ${frases.length}`;
+      $(document, "[data-progreso-fill]")!.style.width = `${(respondidas / frases.length) * 100}%`;
     };
 
     const rellenarHueco = (frase: HTMLElement, texto?: string | null) => {
@@ -463,13 +409,8 @@ const mensajeTutor = [
   .practica-modulo {
     font-family: var(--font-body);
     color: var(--color-text);
-    padding-bottom: 4rem;
   }
 
-  .practica-container {
-    width: min(100% - 2rem, 900px);
-    margin-inline: auto;
-  }
 
   .card-bloque {
     background: var(--color-surface);
@@ -480,149 +421,6 @@ const mensajeTutor = [
     margin-bottom: 2rem;
   }
 
-  .practica-hero {
-    background: linear-gradient(180deg, #0b2f55 0%, #071f38 100%);
-    color: #ffffff;
-    padding: 2.5rem 0 3rem;
-    margin-bottom: 2rem;
-    box-shadow: var(--shadow-md);
-  }
-
-  .practica-hero-tutor {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .tutor-avatar-wrap {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    border: 2px solid var(--color-gold);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.75rem;
-    flex-shrink: 0;
-  }
-
-  .tutor-bocadillo {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
-    backdrop-filter: blur(4px);
-  }
-
-  .tutor-mensaje {
-    margin: 0.2rem 0 0;
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  .practica-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .badge-tipo {
-    display: inline-flex;
-    align-items: center;
-    background: var(--color-gold);
-    color: #0b2f55;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-  }
-
-  .practica-titulo {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    color: #ffffff;
-    margin: 0 0 0.5rem;
-    line-height: 1.2;
-  }
-
-  .practica-subtitulo {
-    margin: 0;
-    font-size: 1.0625rem;
-    color: rgba(255, 255, 255, 0.85);
-    max-width: 650px;
-    line-height: 1.5;
-  }
-
-  .practica-hero-acciones {
-    margin-top: 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .btn-ficha-pdf {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--color-gold);
-    color: #0b2f55;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1.25rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: transform 150ms ease, background 150ms ease;
-  }
-
-  .btn-ficha-pdf:hover {
-    background: #d49f19;
-    transform: translateY(-1px);
-  }
-
-  .practica-progreso-barra {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.875rem 1.25rem;
-    margin-bottom: 2rem;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .progreso-texto {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.875rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .progreso-label {
-    color: var(--color-text-muted);
-  }
-
-  .progreso-cuenta {
-    color: var(--color-blue);
-    font-weight: 700;
-  }
-
-  .progreso-track {
-    height: 8px;
-    background: var(--color-surface-soft);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progreso-fill {
-    height: 100%;
-    background: var(--color-blue);
-    border-radius: 999px;
-    transition: width 200ms ease;
-  }
 
   .feedback-acciones-ayuda {
     margin-top: 0.85rem;
@@ -652,21 +450,6 @@ const mensajeTutor = [
     color: #5d4100;
   }
 
-  .practica-encabezado-lista {
-    margin-bottom: 1.5rem;
-  }
-
-  .practica-encabezado-lista h2 {
-    font-size: 1.5rem;
-    color: var(--color-heading);
-    margin: 0 0 0.25rem;
-  }
-
-  .practica-instrucciones {
-    color: var(--color-text-muted);
-    font-size: 0.9375rem;
-    margin: 0;
-  }
 
   .grupo-practica-bloque {
     background: var(--color-surface);
@@ -675,7 +458,6 @@ const mensajeTutor = [
     padding: 1.5rem;
     margin-bottom: 2.25rem;
     box-shadow: var(--shadow-sm);
-    scroll-margin-top: 5rem;
   }
 
   .grupo-practica-header {
@@ -1202,21 +984,6 @@ const mensajeTutor = [
     display: none !important;
   }
 
-  .practica-hero {
-    padding-top: 1.5rem;
-  }
-
-  .practica-hero-cabeza {
-    margin-top: 1.25rem;
-  }
-
-  .practica-hero-tutor {
-    margin: 1.25rem 0 0;
-  }
-
-  .tutor-mensaje {
-    margin: 0;
-  }
 
   .practica-modulo :is(a, button, input, h2):focus-visible {
     outline: 3px solid var(--color-blue);
@@ -1230,7 +997,7 @@ const mensajeTutor = [
   #practica,
   .practica-resumen-global,
   .grupo-practica-bloque {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: var(--u-scroll-margin);
   }
 
   .frase-pista {
@@ -1360,13 +1127,6 @@ const mensajeTutor = [
       padding: 0.75rem;
     }
 
-    .practica-hero {
-      padding: 1.75rem 0 2rem;
-    }
-
-    .practica-titulo {
-      font-size: 1.5rem;
-    }
 
     .grupo-practica-header {
       flex-direction: column;

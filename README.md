@@ -49,7 +49,8 @@ en vivo: las páginas tocadas, la portada y, cuando existan, los formularios.
 - Página: `/gramatica/passe-compose/avoir-o-etre/` · reto: `/gramatica/passe-compose/avoir-o-etre/reto/` (noindex, fuera del sitemap).
   Las prácticas viven en `/gramatica/<tema>/<práctica>/`. Las direcciones antiguas `/practica/avoir-o-etre/…` redirigen a
   las nuevas con sus parámetros y su ancla (`apps/web/src/pages/practica/[...ruta].astro`).
-- Las demás prácticas se crean con un archivo en `apps/web/src/data/practicas/` (formato en su `index.ts`).
+- Las demás prácticas se crean con un archivo `apps/web/src/data/practicas/<tema>/<nombre>.json` (formato en
+  `data/practicas/index.ts`). La práctica general de un tema se llama siempre `ejercicios`.
 - Formularios reales de la opción 3 · Diseño D (modo de prueba, Google Sheets + Apps Script): ver
   [integraciones/apps-script/README.md](integraciones/apps-script/README.md). Solo se activan con
   `PUBLIC_FORMULARIOS_URL`: en local, en `apps/web/.env`; en lo publicado, la variable del repositorio

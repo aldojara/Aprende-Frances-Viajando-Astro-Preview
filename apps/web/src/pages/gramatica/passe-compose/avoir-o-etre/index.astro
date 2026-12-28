@@ -3,11 +3,11 @@
 // git laboratorio/archivo; el diseño C, fuera del repositorio). Base visual del diseño C con los textos
 // acordados: sin promesas no verificadas (duración del vídeo, «5 días», «7 minutos», «nativos»).
 // La variante conserva el nombre «opcion-3-diseno-d» para el progreso y los eventos.
-// Prototipo: noindex y fuera del sitemap. Avatar y vídeo provisionales en public/laboratorio-local/ (no se publican).
+// Prototipo: noindex y fuera del sitemap. Vídeo provisional en public/laboratorio-local/ (no se publica).
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import EjerciciosCorregibles from "../../../../components/practica/EjerciciosCorregibles.astro";
 import PreguntaOpciones from "../../../../components/practica/PreguntaOpciones.astro";
-import MigasPractica from "../../../../components/practica/MigasPractica.astro";
+import PracticaMarco from "../../../../components/practica/PracticaMarco.astro";
 import RetoFormulario from "../../../../components/practica/RetoFormulario.astro";
 import { fichaPdf, ordenEstandar } from "../../../../data/practicaAvoirEtre";
 import {
@@ -19,6 +19,7 @@ import {
   videoPorEjercicio,
 } from "../../../../data/practicaAvoirEtreOpcion3";
 import videosDeFrases from "../../../../data/practicaAvoirEtreVideos.json";
+import { passeCompose } from "../../../../data/unidades/passe-compose";
 import { prepararVideo, type VideoYouTube } from "../../../../data/youtube";
 import { URL_FORMULARIOS } from "../../../../utils/formularios";
 import { withBase } from "../../../../utils/paths";
@@ -39,7 +40,6 @@ const cortoPorEjercicio = new Map(
 
 const pdf = withBase(fichaPdf);
 const urlRetoInicial = `${withBase("/gramatica/passe-compose/avoir-o-etre/reto/")}?orden=${ordenEstandar.join("-")}&variante=opcion-3-diseno-d`;
-const avatar = withBase("/laboratorio-local/avatar-provisional.jpg");
 const partes = (enunciado: string) => {
   const [antes, despues = ""] = enunciado.split("___");
   return { antes, despues };
@@ -51,91 +51,25 @@ const partes = (enunciado: string) => {
   description="Prototipo: práctica con ayuda para cada error."
   robots="noindex,nofollow"
 >
-  <main class="diseno-c" data-variante="opcion-3-diseno-d">
-    <!-- Hero con Tutor Personal -->
-    <section class="c-hero">
-      <div class="container c-hero-dentro">
-        <MigasPractica tema="Passé composé" urlTema={withBase("/gramatica/passe-compose/")} practica="¿Avoir o être?" />
-        <div class="c-tutor-bloque">
-          <div class="c-avatar-wrap">
-            <img class="c-avatar" src={avatar} alt="Tu profesor de francés" width="84" height="84" data-avatar />
-          </div>
-          <div class="c-bocadillo-wrap">
-            <div class="c-bocadillo">
-              <p class="c-bocadillo-tutor">Tu tutor de gramática francesa</p>
-              <p class="c-bocadillo-texto">
-                Completa estas <strong>8 frases</strong>. Si fallas alguna, te explico justo ese error.
-              </p>
-            </div>
-          </div>
-        </div>
+  <PracticaMarco unidad={passeCompose} titulo="¿Avoir o être? Elige el auxiliar sin dudar" numFrases={ejercicios.length} ficha="Descargar ficha gratis en PDF">
+  <div class="diseno-c" data-variante="opcion-3-diseno-d">
+    <p class="c-descargada" role="status" data-descargada hidden>
+      <span class="c-descargada-icon">✓</span>
+      <span><strong>¡Ficha descargada con éxito!</strong> Pon a prueba lo aprendido resolviendo las 8 frases aquí abajo. ↓</span>
+    </p>
 
-        <div class="c-titulo-bloque">
-          <div class="c-badges">
-            <a class="c-badge-pill c-badge-enlace" href={withBase("/gramatica/passe-compose/")} title="Ver la lección del passé composé">Passé composé · A2–B1 →</a>
-            <span class="c-badge-pill c-badge-oro">Guía práctica interactiva</span>
-          </div>
-          <h1>¿Avoir o être? Elige el auxiliar sin dudar</h1>
-          <p class="c-subtitulo">Responde, corrige y repasa cada error con la frase, tu elección y la explicación.</p>
-        </div>
-
-        <div class="c-acciones-hero">
-          <div class="c-botones-hero">
-            <button class="c-boton c-boton-oro" type="button" aria-haspopup="dialog" data-abrir-modal-pdf>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
-              <span>Descargar ficha gratis en PDF</span>
-            </button>
-            <a class="c-boton c-boton-ghost" href="#practica">
-              <span>Empezar los ejercicios ↓</span>
-            </a>
-          </div>
-
-          <div class="c-garantias">
-            <span class="c-garantia-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 páginas resumen</span>
-            <span class="c-garantia-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Descarga en PDF lista para imprimir</span>
-            <span class="c-garantia-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Con ejemplos clave</span>
-          </div>
-
-          <p class="c-descargada" role="status" data-descargada hidden>
-            <span class="c-descargada-icon">✓</span>
-            <span><strong>¡Ficha descargada con éxito!</strong> Pon a prueba lo aprendido resolviendo las 8 frases aquí abajo. ↓</span>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Zona de Práctica -->
-    <section class="section c-seccion-practica" id="practica" aria-labelledby="practica-titulo">
-      <div class="container seccion-estrecha">
-        <header class="c-practica-header">
-          <div class="c-practica-header-top">
-            <div>
-              <p class="c-eyebrow-practica">Paso a paso</p>
-              <h2 id="practica-titulo">8 frases: ¿Avoir o Être?</h2>
-            </div>
-            <!-- Medidor visual de progreso en vivo -->
-            <div class="c-progreso-widget" aria-label="Progreso de respuestas">
-              <div class="c-progreso-info">
-                <span class="c-progreso-label">Tu avance</span>
-                <span class="c-progreso-valor" data-progreso-display>0 de 8</span>
-              </div>
-              <div class="c-progreso-track">
-                <div class="c-progreso-fill" data-progreso-fill style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-          <p class="seccion-intro">
-            Elige la opción que creas correcta en cada hueco. Después pulsa <strong>«Corregir»</strong>: verás tu resultado y la explicación de cada error.
-          </p>
-        </header>
-
+    <section id="practica" aria-labelledby="ejercicios-titulo">
+        <h2 id="ejercicios-titulo" class="visually-hidden">Ejercicios</h2>
         <!-- Formulario con las preguntas -->
         <div data-practica class="c-practica-contenedor">
           <EjerciciosCorregibles grupo="o3c" preguntas={ejercicios} evento="practica" />
         </div>
 
+    </section>
+
         <!-- Tarjeta de Resultados y Ayuda (aparece al corregir) -->
-        <section class="ayuda c-ayuda" data-ayuda-zona aria-labelledby="ayuda-titulo" hidden>
+        <section class="ayuda c-ayuda" id="resultado" data-ayuda-zona aria-labelledby="ayuda-titulo" hidden>
+          <h2 class="visually-hidden">Resultado</h2>
           <!-- Diagnóstico de resultados con resumen visual -->
           <div class="c-diagnostico-card">
             <div class="c-diagnostico-header">
@@ -443,8 +377,6 @@ const partes = (enunciado: string) => {
             </div>
           </div>
         </section>
-      </div>
-    </section>
 
     <!-- Ventana de descarga de la ficha: pide el correo (simulado) o descarga directa -->
     <dialog class="c-modal-pdf" aria-labelledby="modal-pdf-titulo" data-modal-pdf>
@@ -508,11 +440,12 @@ const partes = (enunciado: string) => {
         </div>
       </div>
     </dialog>
-  </main>
+  </div>
+  </PracticaMarco>
 </BaseLayout>
 
 <style>
-  main [hidden] {
+  .diseno-c [hidden] {
     display: none !important;
   }
 
@@ -549,183 +482,13 @@ const partes = (enunciado: string) => {
   }
 
   /* Scroll margins para cabecera fija */
-  main :global([data-pregunta]),
+  .diseno-c :global([data-pregunta]),
   .ayuda,
   .error,
   .reto-zona {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: var(--u-scroll-margin);
   }
 
-  /* Hero Section */
-  .c-hero {
-    border-radius: 0 0 32px 32px;
-    background: linear-gradient(180deg, var(--b-navy) 0%, var(--b-navy-dark) 100%);
-    color: #ffffff;
-    padding-block: 2.25rem 2.75rem;
-    position: relative;
-    box-shadow: 0 10px 30px rgba(11, 47, 85, 0.15);
-  }
-
-  .c-hero-dentro {
-    display: grid;
-    gap: 1.6rem;
-    max-width: 840px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-
-  /* Tutor Personal & Bocadillo */
-  .c-tutor-bloque {
-    display: flex;
-    gap: 1.1rem;
-    align-items: flex-end;
-  }
-
-  .c-avatar-wrap {
-    position: relative;
-    flex: none;
-  }
-
-  .c-avatar {
-    width: 82px;
-    height: 82px;
-    border: 3px solid var(--b-oro-claro);
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-    background: #0d3864;
-  }
-
-  .c-avatar-status {
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-    width: 14px;
-    height: 14px;
-    background: #22c55e;
-    border: 2px solid var(--b-navy);
-    border-radius: 50%;
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
-  }
-
-  .c-bocadillo-wrap {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .c-bocadillo {
-    position: relative;
-    padding: 0.9rem 1.15rem;
-    border-radius: 18px 18px 18px 4px;
-    background: #ffffff;
-    color: var(--b-texto);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-  }
-
-  .c-bocadillo::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: -8px;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 0 8px 10px 0;
-    border-color: transparent #ffffff transparent transparent;
-  }
-
-  .c-bocadillo-tutor {
-    margin: 0 0 0.25rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--b-navy);
-  }
-
-  .c-bocadillo-texto {
-    margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.48;
-    color: #3b3732;
-  }
-
-  .c-bocadillo-texto strong {
-    color: var(--b-navy);
-  }
-
-  /* Título y Badges */
-  .c-titulo-bloque {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .c-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .c-badge-enlace {
-    text-decoration: none;
-  }
-
-  .c-badge-enlace:hover,
-  .c-badge-enlace:focus-visible {
-    text-decoration: underline;
-  }
-
-  .c-badge-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: rgba(255, 255, 255, 0.12);
-    color: #e2eaf4;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-  }
-
-  .c-badge-oro {
-    background: rgba(240, 212, 138, 0.15);
-    color: var(--b-oro-claro);
-    border-color: rgba(240, 212, 138, 0.4);
-  }
-
-  .c-hero h1 {
-    margin: 0;
-    color: #ffffff;
-    font-family: var(--font-display, "Playfair Display", Georgia, serif);
-    font-size: clamp(1.9rem, 5vw, 3.1rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  .c-subtitulo {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.5;
-    color: #c9d6e6;
-    max-width: 640px;
-  }
-
-  /* Acciones del Hero */
-  .c-acciones-hero {
-    display: grid;
-    gap: 0.9rem;
-    margin-top: 0.35rem;
-  }
-
-  .c-botones-hero {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
 
   .c-boton {
     display: inline-flex;
@@ -744,11 +507,6 @@ const partes = (enunciado: string) => {
     transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .c-boton-sm {
-    min-height: 2.75rem;
-    padding: 0 1.15rem;
-    font-size: 0.92rem;
-  }
 
   .c-boton-oro {
     background: var(--b-oro);
@@ -763,47 +521,18 @@ const partes = (enunciado: string) => {
     box-shadow: 0 6px 20px rgba(184, 134, 11, 0.45);
   }
 
-  .c-boton-ghost {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    color: #ffffff;
-  }
-
-  .c-boton-ghost:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: #ffffff;
-    transform: translateY(-1px);
-  }
-
-  .c-garantias {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem 1.25rem;
-    font-size: 0.85rem;
-    color: #c9d6e6;
-  }
-
-  .c-garantia-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .c-garantia-item svg {
-    color: var(--b-oro-claro);
-  }
 
   .c-descargada {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 0;
+    margin: 0 0 1rem;
     padding: 0.75rem 1rem;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(240, 212, 138, 0.3);
+    background: var(--b-bien-fondo);
+    border: 1px solid var(--b-bien-borde);
     font-size: 0.94rem;
-    color: #ffffff;
+    color: var(--b-bien);
   }
 
   .c-descargada-icon {
@@ -818,97 +547,6 @@ const partes = (enunciado: string) => {
     font-size: 0.8rem;
   }
 
-  /* Sección Práctica */
-  .c-seccion-practica {
-    padding-block: 2.75rem 4rem;
-  }
-
-  .seccion-estrecha {
-    max-width: 820px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-
-  .c-practica-header {
-    margin-bottom: 2rem;
-  }
-
-  .c-practica-header-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.25rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--b-borde);
-  }
-
-  .c-eyebrow-practica {
-    margin: 0;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--b-oro);
-  }
-
-  .c-practica-header h2 {
-    margin: 0.2rem 0 0;
-    color: var(--b-navy);
-    font-family: var(--font-display, "Playfair Display", Georgia, serif);
-    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .seccion-intro {
-    margin: 0.9rem 0 0;
-    color: var(--b-texto-muted);
-    font-size: 1.02rem;
-    line-height: 1.55;
-  }
-
-  /* Widget de Progreso en Vivo */
-  .c-progreso-widget {
-    background: var(--b-blanco);
-    border: 1px solid var(--b-borde);
-    border-radius: 14px;
-    padding: 0.6rem 0.9rem;
-    min-width: 170px;
-    box-shadow: var(--sombra-suave);
-  }
-
-  .c-progreso-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .c-progreso-label {
-    color: var(--b-texto-muted);
-    font-weight: 600;
-  }
-
-  .c-progreso-valor {
-    color: var(--b-navy);
-    font-weight: 800;
-  }
-
-  .c-progreso-track {
-    height: 8px;
-    background: var(--b-gris-suave);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .c-progreso-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--b-navy), var(--b-oro));
-    border-radius: 999px;
-    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
   /* Estilos personalizados para las preguntas y opciones */
   .diseno-c :global(.pregunta) {
@@ -1015,7 +653,8 @@ const partes = (enunciado: string) => {
   .diseno-c [data-practica] :global(.ejercicios-acciones) {
     position: sticky;
     bottom: 0;
-    z-index: 60;
+    /* Por debajo de la cabecera y de las pestañas (40), que también quedan fijas */
+    z-index: 30;
     margin-inline: -1rem;
     margin-top: 1.5rem;
     padding: 0.85rem 1.25rem;
@@ -2162,86 +1801,7 @@ const partes = (enunciado: string) => {
 
   /* Responsive */
   @media (max-width: 640px) {
-    /* Hero compacto */
-    .c-hero {
-      padding-block: 1.5rem 2rem;
-      border-radius: 0 0 24px 24px;
-    }
 
-    .c-hero-dentro {
-      gap: 1.2rem;
-      padding-inline: 1rem;
-    }
-
-    .c-tutor-bloque {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .c-avatar {
-      width: 58px;
-      height: 58px;
-      border-width: 2px;
-    }
-
-    .c-avatar-status {
-      width: 11px;
-      height: 11px;
-      bottom: 2px;
-      right: 2px;
-    }
-
-    .c-bocadillo {
-      padding: 0.65rem 0.85rem;
-      border-radius: 14px;
-    }
-
-    .c-bocadillo::before {
-      display: none;
-    }
-
-    .c-bocadillo-texto {
-      font-size: 0.88rem;
-      line-height: 1.4;
-    }
-
-    .c-hero h1 {
-      font-size: 1.75rem;
-      line-height: 1.18;
-    }
-
-    .c-subtitulo {
-      font-size: 0.94rem;
-    }
-
-    .c-botones-hero {
-      flex-direction: column;
-    }
-
-    .c-botones-hero .c-boton {
-      width: 100%;
-      min-height: 3.1rem;
-      font-size: 0.95rem;
-    }
-
-    .c-garantias {
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-    }
-
-    .c-practica-header-top {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.85rem;
-    }
-
-    .c-progreso-widget {
-      width: 100%;
-      min-width: 0;
-    }
 
     /* Diagnóstico tras corregir */
     .c-diagnostico-card {
@@ -2381,10 +1941,6 @@ const partes = (enunciado: string) => {
       padding: 0 1rem 1.1rem;
     }
 
-    /* El contenedor de la web ya deja margen lateral: sin el relleno extra, la práctica y el formulario ganan ancho */
-    .c-seccion-practica > .container {
-      padding-inline: 0;
-    }
 
     /* Más compacto en pantallas estrechas: recuento en una línea, etiquetas ajustadas, recuadros ajustados */
     .c-comparacion {
@@ -3047,7 +2603,7 @@ const partes = (enunciado: string) => {
     delete pendientes.ficha;
     mostrarEstado("ficha", "enviando", "");
   };
-  document.querySelector("[data-abrir-modal-pdf]")?.addEventListener("click", () => {
+  document.querySelector("[data-abrir-ficha]")?.addEventListener("click", () => {
     resetearModalPdf();
     modalPdf?.showModal();
     track("modal_pdf_abierto");
@@ -3110,7 +2666,7 @@ const partes = (enunciado: string) => {
   const formPractica = document.querySelector<HTMLFormElement>("[data-practica] [data-ejercicios]");
   const accionesPractica = formPractica?.querySelector<HTMLElement>(".ejercicios-acciones");
   const progresoFill = document.querySelector<HTMLElement>("[data-progreso-fill]");
-  const progresoDisplay = document.querySelector<HTMLElement>("[data-progreso-display]");
+  const progresoDisplay = document.querySelector<HTMLElement>("[data-progreso-cuenta]");
   const btnCorregir = formPractica?.querySelector<HTMLButtonElement>("[data-corregir]");
 
   if (formPractica && accionesPractica) {
@@ -3142,9 +2698,4 @@ const partes = (enunciado: string) => {
     formPractica.addEventListener("change", actualizarProgreso);
     formPractica.querySelector("[data-reintentar]")?.addEventListener("click", () => setTimeout(actualizarProgreso));
   }
-
-  const avatar = document.querySelector<HTMLImageElement>("[data-avatar]");
-  const quitarAvatar = () => avatar?.remove();
-  if (avatar?.complete && avatar.naturalWidth === 0) quitarAvatar();
-  avatar?.addEventListener("error", quitarAvatar);
 </script>

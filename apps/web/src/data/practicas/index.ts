@@ -1,9 +1,10 @@
-// Prácticas interactivas por tema. Cada archivo data/practicas/<práctica>.json crea la página
-// /gramatica/<tema>/<práctica>/ y su tarjeta en el tema. No hay que tocar nada más. El nombre del archivo es el final
-// de la dirección: describe la práctica, sin repetir el tema, y no se cambia una vez publicada.
+// Prácticas interactivas por tema. Cada archivo data/practicas/<tema>/<nombre>.json crea la página
+// /gramatica/<tema>/<nombre>/ y su tarjeta en el tema. No hay que tocar nada más.
+//   <tema>: el nombre del tema en data/unidades/ (por ejemplo, imparfait).
+//   <nombre>: «ejercicios» para la práctica general del tema; las de una dificultad concreta llevan el suyo, como
+//   avoir-o-etre. No se cambia una vez publicada.
 //
 // {
-//   "tema": "imparfait",                    nombre del archivo del tema en data/unidades/
 //   "titulo": "…", "descripcion": "…",      título de la página y texto de la tarjeta
 //   "grupos": [{ "id": "tiempo", "titulo": "…", "descripcion"?, "mensajeAcierto"?, "mensajeRepaso"? }],
 //     Si el id coincide con un grupo de errores del tema, la práctica enlaza a él y el tema a la práctica.
@@ -37,7 +38,6 @@ export interface Frase extends Ejercicio {
 }
 
 export interface Practica {
-  tema: string;
   titulo: string;
   descripcion: string;
   grupos: { id: string; titulo: string; descripcion?: string; mensajeAcierto?: string; mensajeRepaso?: string }[];
@@ -49,6 +49,7 @@ export interface Practica {
 
 export interface PracticaLista extends Practica {
   id: string;
+  tema: string;
   url: string;
   unidad: Unidad;
   frases: (Omit<Frase, "video"> & { video?: VideoListo })[];
@@ -68,11 +69,11 @@ const PAGINAS_PROPIAS = ["/gramatica/passe-compose/avoir-o-etre/"];
 const CAMPOS_EJERCICIO = ["grupo", "enunciado", "pista", "opciones", "correcta", "explicacion"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-function preparar(id: string, datos: Practica): PracticaLista {
+function preparar(ruta: string, datos: Practica): PracticaLista {
   const falloEn =
     (donde: string) =>
     (motivo: string): never => {
-      throw new Error(`Práctica «${id}»${donde}: ${motivo}`);
+      throw new Error(`Práctica «${ruta}»${donde}: ${motivo}`);
     };
   const fallo: (motivo: string) => never = falloEn("");
   const textos = (dato: object, campos: string[], avisar: (motivo: string) => never) => {
@@ -82,10 +83,12 @@ function preparar(id: string, datos: Practica): PracticaLista {
     }
   };
 
+  const [tema, id, ...resto] = ruta.split("/");
+  if (!id || resto.length) fallo("el archivo va en la carpeta de su tema: practicas/<tema>/<nombre>.json.");
   if (!ID.test(id)) fallo("el nombre del archivo solo admite minúsculas sin tilde, números y guiones.");
-  soloCampos(datos, ["tema", "titulo", "descripcion", "grupos", "frases", "refuerzos", "ficha", "reto"], fallo);
-  textos(datos, ["tema", "titulo", "descripcion"], fallo);
-  const unidad = unidades.get(datos.tema) ?? fallo(`no existe el tema «${datos.tema}».`);
+  soloCampos(datos, ["titulo", "descripcion", "grupos", "frases", "refuerzos", "ficha", "reto"], fallo);
+  textos(datos, ["titulo", "descripcion"], fallo);
+  const unidad = unidades.get(tema) ?? fallo(`no existe el tema «${tema}».`);
   const url = `/gramatica/${unidad.slug}/${id}/`;
   if (PAGINAS_PROPIAS.includes(url)) fallo(`la dirección ${url} ya está en uso.`);
 
@@ -139,11 +142,11 @@ function preparar(id: string, datos: Practica): PracticaLista {
     textos(datos.reto, ["titulo", "descripcion", "url"], avisar);
   }
 
-  return { ...datos, id, url, unidad, frases, refuerzos };
+  return { ...datos, id, tema, url, unidad, frases, refuerzos };
 }
 
-export const practicas = Object.entries(import.meta.glob<Practica>("./*.json", { eager: true, import: "default" })).map(
-  ([ruta, datos]) => preparar(ruta.replace(/^.*\/|\.json$/g, ""), datos),
+export const practicas = Object.entries(import.meta.glob<Practica>("./**/*.json", { eager: true, import: "default" })).map(
+  ([ruta, datos]) => preparar(ruta.replace(/^\.\/|\.json$/g, ""), datos),
 );
 
 export interface TarjetaPractica {

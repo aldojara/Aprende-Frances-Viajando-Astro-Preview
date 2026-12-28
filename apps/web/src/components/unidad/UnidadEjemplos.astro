@@ -10,6 +10,9 @@ interface Props {
 const { ejemplos, videosCortos = [] } = Astro.props;
 if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
 
+// Las demás frases salen con «Ver las N».
+const VISIBLES = 4;
+
 // El vídeo de tipo «ejemplo» se abre también desde su frase, en la ventana de UnidadVideoDialogo.astro.
 const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "ejemplo" && video.frase === frase);
 ---
@@ -36,7 +39,7 @@ const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "
         ejemplos.items.map((item, index) => {
           const video = videoDe(item.fr);
           return (
-          <article class="u-ejemplo-fila">
+          <article class:list={["u-ejemplo-fila", { "u-ejemplo-extra": index >= VISIBLES }]} id={`ejemplo-${index + 1}`} tabindex="-1" data-ejemplo hidden={index >= VISIBLES}>
             <span class="u-fila-num">{index + 1}</span>
 
             <div class="u-fila-fr-col">
@@ -81,7 +84,35 @@ const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "
       }
     </div>
   </div>
+
+  {
+    ejemplos.items.length > VISIBLES && (
+      <button class="u-ejemplos-todos" type="button" data-ejemplos-todos>
+        Ver las {ejemplos.items.length} frases
+      </button>
+    )
+  }
 </section>
+
+<noscript>
+  <style>
+    .u-ejemplo-extra[hidden] {
+      display: grid !important;
+    }
+    .u-ejemplos-todos {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  document.querySelector<HTMLButtonElement>("[data-ejemplos-todos]")?.addEventListener("click", (evento) => {
+    const extras = document.querySelectorAll<HTMLElement>(".u-ejemplo-extra");
+    extras.forEach((fila) => (fila.hidden = false));
+    extras[0]?.focus({ preventScroll: true });
+    (evento.currentTarget as HTMLElement).hidden = true;
+  });
+</script>
 
 <style>
   .u-seccion {
@@ -120,8 +151,8 @@ const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "
     background: #ffffff;
     border: 1px solid var(--color-border, #e2ded7);
     border-radius: var(--radius-md, 0.875rem);
+    /* Sin recortar: la nota de la última fila sale por debajo de la tarjeta */
     box-shadow: 0 2px 8px rgba(11, 47, 85, 0.04);
-    overflow: hidden;
   }
 
   .u-tabla-ejemplos-head {
@@ -129,6 +160,7 @@ const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "
     grid-template-columns: 2.2rem 1.2fr 1fr auto;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
+    border-radius: var(--radius-md, 0.875rem) var(--radius-md, 0.875rem) 0 0;
     background: var(--color-surface-soft, #efede8);
     border-bottom: 2px solid var(--color-border, #e2ded7);
     font-size: 0.76rem;
@@ -159,6 +191,35 @@ const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "
 
   .u-ejemplo-fila:last-child {
     border-bottom: 0;
+    border-radius: 0 0 var(--radius-md, 0.875rem) var(--radius-md, 0.875rem);
+  }
+
+  .u-ejemplo-fila[hidden],
+  .u-ejemplos-todos[hidden] {
+    display: none;
+  }
+
+  .u-ejemplo-fila:focus {
+    outline: none;
+  }
+
+  .u-ejemplos-todos {
+    display: block;
+    min-height: 2.75rem;
+    margin: 1rem auto 0;
+    padding: 0.5rem 1.4rem;
+    border: 1px solid var(--color-blue, #0055a4);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-blue, #0055a4);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .u-ejemplos-todos:focus-visible {
+    outline: 3px solid var(--color-blue, #0055a4);
+    outline-offset: 2px;
   }
 
   .u-ejemplo-fila:nth-child(even) {
