@@ -45,7 +45,7 @@ export const pronombresRelativos: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica trabaja la elección del auxiliar en pasado. Todavía no practica los pronombres relativos.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "funcion", titulo: "Qui o que" },

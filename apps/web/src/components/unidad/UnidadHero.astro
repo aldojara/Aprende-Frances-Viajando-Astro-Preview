@@ -1,5 +1,6 @@
 ---
 import type { Unidad } from "../../data/unidades/tipos";
+import { withBase } from "../../utils/paths";
 
 interface Props {
   unidad: Unidad;
@@ -50,7 +51,7 @@ const tienePractica = Boolean(unidad.practica);
       {
         tienePractica && (
           <div class="u-hero-btn-wrap">
-            <a class="u-btn-hero-primary" href="#practica">
+            <a class="u-btn-hero-primary" href={withBase(`/gramatica/${unidad.slug}/#practica`)}>
               <svg
                 width="16"
                 height="16"
@@ -74,6 +75,11 @@ const tienePractica = Boolean(unidad.practica);
 </header>
 
 <style>
+  /* Con unos ejercicios abiertos, el botón de practicar sobra */
+  :global([data-practica-abierta]) .u-hero-btn-wrap {
+    display: none;
+  }
+
   .u-hero {
     background: linear-gradient(180deg, var(--color-blue-dark, #0b2f55) 0%, #071f38 100%);
     color: #ffffff;
@@ -204,6 +210,23 @@ const tienePractica = Boolean(unidad.practica);
 
     .u-hero-btn-wrap {
       width: 100%;
+    }
+
+    /* Con unos ejercicios abiertos, lo primero son las frases */
+    :global([data-practica-abierta]) .u-hero {
+      padding-block: 0.85rem 0.95rem;
+    }
+
+    :global([data-practica-abierta]) .u-hero-inner {
+      gap: 0.45rem;
+    }
+
+    :global([data-practica-abierta]) .u-hero-titulo {
+      font-size: 1.5rem;
+    }
+
+    :global([data-practica-abierta]) :is(.u-pill-tiempo, .u-hero-objetivo) {
+      display: none;
     }
 
     .u-btn-hero-primary {

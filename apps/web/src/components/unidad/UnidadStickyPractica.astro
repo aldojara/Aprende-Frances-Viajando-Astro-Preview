@@ -1,16 +1,22 @@
 ---
-import type { Unidad } from "../../data/unidades/tipos";
+import type { TarjetaPractica } from "../../data/practicas";
 import { withBase } from "../../utils/paths";
 
+// Con una práctica, lleva a sus ejercicios. Con dos o más propias, a la pestaña «Práctica», para elegir.
 interface Props {
-  practica?: Unidad["practica"];
+  practicas: TarjetaPractica[];
+  urlTema: string;
   variante?: "escritorio" | "movil";
 }
 
-const { practica, variante } = Astro.props;
-if (!practica) return null;
+const { practicas, urlTema, variante } = Astro.props;
+if (!practicas.length) return null;
 
-const practicaUrl = withBase(practica.url);
+const propias = practicas.filter(({ id }) => id).length;
+const practica =
+  propias > 1
+    ? { titulo: `${propias} prácticas de este tema`, texto: "Elige cuál quieres hacer.", url: `${urlTema}#practica` }
+    : { ...practicas[0], url: withBase(practicas[0].url) };
 const esMovil = !variante || variante === "movil";
 const esEscritorio = !variante || variante === "escritorio";
 ---
@@ -22,7 +28,7 @@ const esEscritorio = !variante || variante === "escritorio";
         <span class="u-practica-movil-eyebrow">Práctica guiada</span>
         <strong class="u-practica-movil-titulo">{practica.titulo}</strong>
       </div>
-      <a class="u-practica-movil-btn" href={practicaUrl}>
+      <a class="u-practica-movil-btn" href={practica.url}>
         <span>Practicar</span>
         <span aria-hidden="true">→</span>
       </a>
@@ -38,7 +44,7 @@ const esEscritorio = !variante || variante === "escritorio";
         <h3 class="u-pcard-titulo">{practica.titulo}</h3>
       </div>
       <p class="u-pcard-desc">{practica.texto}</p>
-      <a class="u-pcard-btn" href={practicaUrl}>
+      <a class="u-pcard-btn" href={practica.url}>
         <span>Practicar ahora</span>
         <span aria-hidden="true">→</span>
       </a>

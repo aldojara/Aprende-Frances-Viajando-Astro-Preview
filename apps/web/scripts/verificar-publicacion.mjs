@@ -68,7 +68,11 @@ function buscar(lista, texto) {
 // Revisa el HTML de una página: devuelve sus errores y avisos.
 export function revisarHtml(html) {
   const texto = textoVisible(html);
-  return { errores: buscar(ERRORES, texto), avisos: buscar(AVISOS, texto) };
+  const errores = buscar(ERRORES, texto);
+  // Las prácticas viven en /gramatica/<tema>/<práctica>/; /practica/ solo redirige direcciones antiguas.
+  const antiguo = html.match(/\s(?:href|action|data-reto-url)="(?:https:\/\/aprendefrancesviajando\.com)?(\/practica\/[^"]*)"/);
+  if (antiguo) errores.push(`Enlace a una dirección antigua → ${antiguo[1]}`);
+  return { errores, avisos: buscar(AVISOS, texto) };
 }
 
 function archivosHtml(dir) {

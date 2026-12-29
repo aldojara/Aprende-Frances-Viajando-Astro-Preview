@@ -10,6 +10,8 @@ import UnidadConsulta from "./UnidadConsulta.astro";
 import UnidadPractica from "./UnidadPractica.astro";
 import UnidadErrores from "./UnidadErrores.astro";
 import UnidadEjemplos from "./UnidadEjemplos.astro";
+import UnidadVideosCortos from "./UnidadVideosCortos.astro";
+import UnidadVideoDialogo from "./UnidadVideoDialogo.astro";
 import UnidadAplicacion from "./UnidadAplicacion.astro";
 import UnidadCaptacion from "./UnidadCaptacion.astro";
 import UnidadResumen from "./UnidadResumen.astro";
@@ -18,15 +20,30 @@ import UnidadStickyPractica from "./UnidadStickyPractica.astro";
 import UnidadMaterialAdicional from "./UnidadMaterialAdicional.astro";
 import UnidadIndiceContextual from "./UnidadIndiceContextual.astro";
 import UnidadPestanaPendiente from "./UnidadPestanaPendiente.astro";
+import { videosCortosDe } from "../../data/unidades/videosCortos";
+import { practicas as fichas, tarjetasDePractica } from "../../data/practicas";
+import { withBase } from "../../utils/paths";
+import PracticaTema from "../practica/PracticaTema.astro";
 
 interface Props {
   unidad: Unidad;
   // Muestra también las pestañas opcionales sin contenido, con un aviso «Próximamente».
   // Para revisar la unidad completa mientras se prepara; quitarlo cuando rija la regla de ocultarlas.
   mostrarPestanasPendientes?: boolean;
+  // Nombre de la práctica que sale ya abierta: así son /gramatica/<tema>/<práctica>/ (la misma página del tema).
+  // Las prácticas de data/practicas/ se añaden solas; la que tiene componente propio va en el hueco «practica-propia».
+  abierta?: string;
 }
 
-const { unidad, mostrarPestanasPendientes = false } = Astro.props;
+const { unidad, mostrarPestanasPendientes = false, abierta } = Astro.props;
+
+const videosCortos = videosCortosDe(unidad);
+const tieneVideos = videosCortos.length > 0;
+const muestraVideos = tieneVideos || mostrarPestanasPendientes;
+const practicas = tarjetasDePractica(unidad);
+const urlTema = withBase(`/gramatica/${unidad.slug}/`);
+// La primera es la que se ofrece desde los errores.
+const practica = practicas[0];
 
 // Ronda 4: Condiciones de pestañas
 const tieneTeoria = Boolean(unidad.videoTeoria);
@@ -53,19 +70,18 @@ const tabs: TabDef[] = [];
 if (muestraTeoria) {
   tabs.push({ id: "teoria", icon: "▶", nombreDesktop: "Teoría", nombreMobile: "Teoría" });
 }
+if (muestraVideos) {
+  tabs.push({ id: "videos", icon: "🎬", nombreDesktop: "Vídeos cortos", nombreMobile: "Vídeos", badge: videosCortos.length || undefined });
+}
 tabs.push({ id: "regla", icon: "📘", nombreDesktop: "Aprende la regla", nombreMobile: "Regla" });
 tabs.push({ id: "errores", icon: "⚠️", nombreDesktop: "Errores típicos", nombreMobile: "Errores", badge: unidad.errores?.length });
-// Si el tema aún no tiene práctica, la pestaña no la promete.
-if (unidad.practica) {
-  tabs.push({ id: "contexto", icon: "🧳", nombreDesktop: "En contexto y práctica", nombreMobile: "Práctica" });
-} else {
-  tabs.push({ id: "contexto", icon: "🧳", nombreDesktop: "En contexto", nombreMobile: "Contexto" });
-}
+tabs.push({ id: "practica", icon: "🧳", nombreDesktop: "Práctica", nombreMobile: "Práctica" });
 if (muestraMaterial) {
   tabs.push({ id: "material", icon: "📦", nombreDesktop: "Material adicional", nombreMobile: "Material" });
 }
 
 const defaultTab = tieneTeoria ? "teoria" : "regla";
+const tabInicial = abierta ? "practica" : defaultTab;
 ---
 
 <article
@@ -74,6 +90,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
   data-tiene-teoria={muestraTeoria ? "true" : "false"}
   data-tiene-material={muestraMaterial ? "true" : "false"}
   data-default-tab={defaultTab}
+  data-url-tema={urlTema}
+  data-tab={tabInicial}
+  data-practica-abierta={abierta}
 >
   <!-- Bloque 1: Cabecera Hero -->
   <UnidadHero unidad={unidad} />
@@ -92,10 +111,10 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               type="button"
               role="tab"
               id={`tab-${tab.id}`}
-              class={`u-tab-btn ${tab.id === defaultTab ? "u-tab-active" : ""}`}
-              aria-selected={tab.id === defaultTab ? "true" : "false"}
+              class={`u-tab-btn ${tab.id === tabInicial ? "u-tab-active" : ""}`}
+              aria-selected={tab.id === tabInicial ? "true" : "false"}
               aria-controls={`panel-${tab.id}`}
-              tabindex={tab.id === defaultTab ? "0" : "-1"}
+              tabindex={tab.id === tabInicial ? "0" : "-1"}
               data-tab={tab.id}
             >
               <span class="u-tab-icon" aria-hidden="true">{tab.icon}</span>
@@ -104,7 +123,7 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
                 <span class="u-tab-nom-mobile">{tab.nombreMobile}</span>
               </span>
               {tab.badge && tab.badge > 0 && (
-                <span class="u-tab-badge">{tab.badge}</span>
+                <span class:list={["u-tab-badge", { "u-tab-badge-neutro": tab.id === "videos" }]}>{tab.badge}</span>
               )}
             </button>
           ))
@@ -126,11 +145,14 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
             tieneMaterial={tieneMaterial}
             teoriaPendiente={teoriaPendiente}
             materialPendiente={materialPendiente}
+            practicas={practicas}
+            videosCortos={muestraVideos ? (tieneVideos ? "listos" : "pendientes") : undefined}
             defaultTab={defaultTab}
+            abierta={abierta}
           />
 
           <!-- Tarjeta fija de práctica en escritorio (como en la v1) -->
-          <UnidadStickyPractica practica={unidad.practica} variante="escritorio" />
+          <UnidadStickyPractica practicas={practicas} urlTema={urlTema} variante="escritorio" />
         </div>
       </aside>
 
@@ -146,9 +168,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               role="tabpanel"
               tabindex="0"
               aria-labelledby="tab-teoria"
-              class={`u-tabpanel ${defaultTab === "teoria" ? "u-panel-active" : ""}`}
+              class={`u-tabpanel ${tabInicial === "teoria" ? "u-panel-active" : ""}`}
               data-panel="teoria"
-              hidden={defaultTab !== "teoria"}
+              hidden={tabInicial !== "teoria"}
             >
               <div class="u-panel-flujo">
                 {/* 1. Idea clave compacta */}
@@ -170,6 +192,37 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         }
 
         <!-- ============================================== -->
+        <!-- PANEL: VÍDEOS CORTOS (EJEMPLO Y TIP)            -->
+        <!-- ============================================== -->
+        {
+          muestraVideos && (
+            <section
+              id="panel-videos"
+              role="tabpanel"
+              tabindex="0"
+              aria-labelledby="tab-videos"
+              class="u-tabpanel"
+              data-panel="videos"
+              hidden
+            >
+              <div class="u-panel-flujo">
+                {tieneVideos ? (
+                  <UnidadVideosCortos videos={videosCortos} />
+                ) : (
+                  <UnidadPestanaPendiente
+                    id="videos-pendiente"
+                    icono="🎬"
+                    titulo="Vídeos cortos"
+                    texto="Aquí estarán los vídeos cortos de este tema."
+                    items={["Ejemplos explicados", "Tips para no equivocarte"]}
+                  />
+                )}
+              </div>
+            </section>
+          )
+        }
+
+        <!-- ============================================== -->
         <!-- PANEL 2: APRENDE LA REGLA                       -->
         <!-- ============================================== -->
         <section
@@ -177,9 +230,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
           role="tabpanel"
           tabindex="0"
           aria-labelledby="tab-regla"
-          class={`u-tabpanel ${defaultTab === "regla" ? "u-panel-active" : ""}`}
+          class={`u-tabpanel ${tabInicial === "regla" ? "u-panel-active" : ""}`}
           data-panel="regla"
-          hidden={defaultTab !== "regla"}
+          hidden={tabInicial !== "regla"}
         >
           <div class="u-panel-flujo">
             {/* Si no hay pestaña Teoría, empieza con la idea clave como en la v1. Si existe Teoría, no se repite */}
@@ -214,7 +267,8 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               <UnidadErrores
                 errores={unidad.errores}
                 gruposErrores={unidad.gruposErrores}
-                practicaUrl={unidad.practica?.url}
+                practicaUrl={practica?.url}
+                gruposPractica={practica?.grupos}
               />
             )}
 
@@ -225,25 +279,25 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         </section>
 
         <!-- ============================================== -->
-        <!-- PANEL 4: EN CONTEXTO Y PRÁCTICA                 -->
+        <!-- PANEL 4: PRÁCTICA                               -->
         <!-- ============================================== -->
         <section
-          id="panel-contexto"
+          id="panel-practica"
           role="tabpanel"
           tabindex="0"
-          aria-labelledby="tab-contexto"
+          aria-labelledby="tab-practica"
           class="u-tabpanel"
-          data-panel="contexto"
-          hidden
+          data-panel="practica"
+          hidden={tabInicial !== "practica"}
         >
-          <div class="u-panel-flujo">
+          <div class="u-panel-flujo" data-vista-normal hidden={Boolean(abierta)}>
+            {practica && <UnidadPractica practicas={practicas} />}
+
             {unidad.ejemplos && unidad.ejemplos.items && unidad.ejemplos.items.length > 0 && (
-              <UnidadEjemplos ejemplos={unidad.ejemplos} />
+              <UnidadEjemplos ejemplos={unidad.ejemplos} videosCortos={videosCortos} />
             )}
 
             {unidad.aplicacion && <UnidadAplicacion aplicacion={unidad.aplicacion} />}
-
-            {unidad.practica && <UnidadPractica practica={unidad.practica} />}
 
             {unidad.captacion && <UnidadCaptacion captacion={unidad.captacion} />}
 
@@ -251,6 +305,17 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
               <UnidadRelacionados relacionados={unidad.relacionados} />
             )}
           </div>
+
+          {/* Los ejercicios de cada práctica propia: al abrir una, sustituye a lo anterior en esta misma pestaña */}
+          {practicas.map(({ id, url }) => {
+            if (!id) return null;
+            const datos = fichas.find((ficha) => ficha.tema === unidad.slug && ficha.id === id);
+            return (
+              <div class="u-vista-practica" data-vista-practica={id} data-url={withBase(url)} hidden={id !== abierta}>
+                {datos ? <PracticaTema practica={datos} /> : <slot name="practica-propia" />}
+              </div>
+            );
+          })}
         </section>
 
         {
@@ -331,7 +396,10 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
   </div>
 
   <!-- Barra fija inferior para móvil (como en la v1) -->
-  <UnidadStickyPractica practica={unidad.practica} variante="movil" />
+  <UnidadStickyPractica practicas={practicas} urlTema={urlTema} variante="movil" />
+
+  <!-- Reproductor de los vídeos cortos: fuera de las pestañas, para abrirlo también desde los ejemplos -->
+  {tieneVideos && <UnidadVideoDialogo />}
 </article>
 
 <!-- Fallback sin JavaScript: todo abierto y apilado -->
@@ -362,6 +430,78 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
     const tieneMaterial = root.dataset.tieneMaterial === "true";
     const defaultTab = root.dataset.defaultTab || "regla";
 
+    // Ejercicios dentro de la pestaña «Práctica». La dirección del navegador es siempre la de lo que se ve: la de la
+    // práctica mientras está abierta y la del tema en lo demás. Abrir o cerrar una práctica cuenta como un paso
+    // para el botón Atrás; cambiar de pestaña o de sección, no.
+    const urlTema = root.dataset.urlTema;
+    const vistaNormal = root.querySelector("[data-vista-normal]");
+    const vistas = Array.from(root.querySelectorAll("[data-vista-practica]"));
+    const sinBarra = (ruta) => ruta.replace(/\/$/, "");
+    const vistaDeRuta = (ruta) => vistas.find((v) => sinBarra(v.dataset.url) === sinBarra(ruta));
+    let hrefResuelto = "";
+
+    function anotar(url, paso) {
+      if (paso) {
+        // Al volver con Atrás se recupera el punto exacto de la página: lo hace resolverHash, no el navegador.
+        window.history.scrollRestoration = "manual";
+        window.history.replaceState({ y: window.scrollY }, "");
+        window.history.pushState(null, "", url);
+        window.history.scrollRestoration = "auto";
+      } else {
+        window.history.replaceState(null, "", url);
+      }
+      hrefResuelto = window.location.href;
+    }
+
+    function irArriba(el) {
+      const ir = () => el?.scrollIntoView({ behavior: "instant", block: "start" });
+      ir();
+      // Si había un desplazamiento suave a medias, lo descoloca: se repite al terminar.
+      window.addEventListener("scrollend", ir, { once: true });
+      setTimeout(() => window.removeEventListener("scrollend", ir), 700);
+    }
+
+    // Qué se ve en una dirección: pestaña, práctica abierta (si la hay) y punto al que ir.
+    function destinoDe(url) {
+      let ancla = decodeURIComponent(url.hash.slice(1)).trim();
+      // Nombre antiguo de la pestaña «Práctica»: sigue en enlaces compartidos.
+      if (ancla === "contexto") ancla = "practica";
+      const vista = vistaDeRuta(url.pathname);
+      if (vista) {
+        const dentro = ancla && document.getElementById(vista.dataset.vistaPractica + "-" + ancla);
+        if (dentro) return { tab: "practica", vista, el: dentro };
+        if (!ancla || ancla === "practica" || !encontrarTabParaId(ancla)) return { tab: "practica", vista, el: vista };
+      }
+      if (!ancla) return { tab: defaultTab };
+      const el = document.getElementById(ancla) || document.getElementById(ancla.toLowerCase());
+      return { tab: encontrarTabParaId(ancla) || defaultTab, vista: el?.closest("[data-vista-practica]") ?? undefined, el, ancla };
+    }
+
+    // Enlaces a una práctica del tema, o al tema con una práctica abierta: sin cargar otra página.
+    root.addEventListener(
+      "click",
+      function (e) {
+        const enlace = e.target.closest("a[href]");
+        if (!enlace || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || enlace.target || enlace.hasAttribute("download")) return;
+        const url = new URL(enlace.href);
+        const abierta = vistas.find((v) => !v.hidden);
+        const alTema = sinBarra(url.pathname) === sinBarra(urlTema);
+        if (url.origin !== window.location.origin || !(vistaDeRuta(url.pathname) || (abierta && alTema))) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const { tab, vista, el } = destinoDe(url);
+        anotar(vista ? vista.dataset.url : url.pathname + url.hash, abierta !== vista);
+        activarTab(tab, false, vista);
+        const punto = el || root.querySelector(".u-panel-active");
+        irArriba(punto);
+        const foco = punto.matches("[data-vista-practica]") ? punto.querySelector("h2") : punto;
+        if (!foco.hasAttribute("tabindex")) foco.setAttribute("tabindex", "-1");
+        foco.focus({ preventScroll: true });
+      },
+      true,
+    );
+
     // Cerrar acordeones y detalles por defecto al cargar si hay JS
     document.querySelectorAll(".u-acordeon").forEach(function (el) {
       el.removeAttribute("open");
@@ -373,7 +513,7 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
       el.removeAttribute("open");
     });
 
-    function activarTab(nombreTab, actualizarHash) {
+    function activarTab(nombreTab, actualizarHash, vista) {
       if (!nombreTab) return;
 
       // Si intentan abrir teoria pero no hay video, redirige a regla
@@ -393,7 +533,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         if (coincide) {
           t.classList.add("u-tab-active");
           try {
-            t.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+            // Solo la barra de pestañas, de lado: la página no se mueve
+            const barra = t.closest(".u-tabs-container");
+            barra.scrollTo({ left: t.offsetLeft - (barra.clientWidth - t.offsetWidth) / 2, behavior: "smooth" });
           } catch (_) {}
         } else {
           t.classList.remove("u-tab-active");
@@ -411,13 +553,24 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         }
       });
 
+      root.dataset.tab = nombreTab;
+
+      // Las respuestas se conservan: los ejercicios solo se ocultan. Sus vídeos se cierran con este aviso.
+      const abiertaAntes = vistas.find((v) => !v.hidden);
+      vistas.forEach((v) => (v.hidden = v !== vista));
+      if (vistaNormal) vistaNormal.hidden = Boolean(vista);
+      if (vista) root.dataset.practicaAbierta = vista.dataset.vistaPractica;
+      else delete root.dataset.practicaAbierta;
+      if (abiertaAntes && abiertaAntes !== vista) abiertaAntes.dispatchEvent(new CustomEvent("afv:practica-cerrada"));
+
       // Notificar al índice contextual de la columna lateral
       if (typeof window.__actualizarIndiceContextual === "function") {
-        window.__actualizarIndiceContextual(nombreTab);
+        window.__actualizarIndiceContextual(nombreTab, vista?.dataset.vistaPractica);
       }
 
-      if (actualizarHash && window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", "#" + nombreTab);
+      if (actualizarHash) {
+        anotar(urlTema + "#" + nombreTab, Boolean(abiertaAntes));
+        if (abiertaAntes) irArriba(root.querySelector(".u-panel-active"));
       }
     }
 
@@ -499,54 +652,56 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
         return "regla";
       }
       if (
-        lower === "contexto" ||
         lower === "practica" ||
         lower === "ejemplos" ||
         lower === "aplicacion" ||
         lower === "relacionados" ||
         lower === "captacion"
       ) {
-        return "contexto";
+        return "practica";
       }
 
       return null;
     }
 
-    function resolverHash() {
-      const rawHash = window.location.hash.replace("#", "").trim();
-      if (!rawHash) {
-        activarTab(defaultTab, false);
+    function resolverHash(evento) {
+      const url = new URL(window.location.href);
+      const { tab, vista, el, ancla = "" } = destinoDe(url);
+      // La dirección de una práctica con el ancla de otra sección del tema: se queda la del tema.
+      if (!vista && vistaDeRuta(url.pathname)) window.history.replaceState(null, "", urlTema + url.search + url.hash);
+      hrefResuelto = window.location.href;
+      activarTab(tab, false, vista);
+
+      const y = evento?.type === "popstate" ? evento.state?.y : undefined;
+      if (typeof y === "number") {
+        window.scrollTo({ top: y, behavior: "instant" });
         return;
       }
-
-      const tabDestino = encontrarTabParaId(rawHash) || defaultTab;
-      activarTab(tabDestino, false);
+      if (!url.hash && !evento) return;
 
       // Si el hash apunta a una sección específica, desplazarse hacia ella
       requestAnimationFrame(function () {
         setTimeout(function () {
           // Si está dentro de un subpanel de material adicional
-          if (rawHash.startsWith("subpanel-")) {
-            const matSub = rawHash.replace("subpanel-", "");
+          if (ancla.startsWith("subpanel-")) {
+            const matSub = ancla.replace("subpanel-", "");
             const subBtn = document.querySelector(`[data-mat-subtab="${matSub}"]`);
             if (subBtn) subBtn.click();
           }
-
-          const targetEl =
-            document.getElementById(rawHash) || document.getElementById(rawHash.toLowerCase());
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          el?.scrollIntoView({ behavior: vista ? "instant" : "smooth", block: "start" });
         }, 80);
       });
     }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", resolverHash);
+      document.addEventListener("DOMContentLoaded", () => resolverHash());
     } else {
       resolverHash();
     }
-    window.addEventListener("hashchange", resolverHash);
+    window.addEventListener("popstate", resolverHash);
+    window.addEventListener("hashchange", function (evento) {
+      if (window.location.href !== hrefResuelto) resolverHash(evento);
+    });
   })();
 </script>
 
@@ -587,7 +742,9 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
   :global(.u-material-subpanel),
   :global([id^="grupo-"]),
   :global([id^="error-"]),
-  :global([id^="subpanel-"]) {
+  :global([id^="subpanel-"]),
+  .u-tabpanel,
+  .u-vista-practica {
     scroll-margin-top: var(--u-scroll-margin, 9.25rem) !important;
   }
 
@@ -651,19 +808,45 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
     display: none;
   }
 
-  @media (max-width: 640px) {
-    .u-tab-btn {
-      padding: 0.55rem 0.65rem;
-      font-size: 0.8rem;
-      gap: 0.3rem;
-    }
-
+  /* Nombres cortos mientras los largos no caben en una sola fila */
+  @media (max-width: 1100px) {
     .u-tab-nom-desktop {
       display: none;
     }
 
     .u-tab-nom-mobile {
       display: inline;
+    }
+  }
+
+  /* Celular: todas las pestañas a la vista, con el icono encima del nombre */
+  @media (max-width: 640px) {
+    .u-tabs-container {
+      width: calc(100% - 0.5rem);
+    }
+
+    .u-tablist {
+      gap: 0.15rem;
+      width: 100%;
+      padding-top: 0.3rem;
+    }
+
+    .u-tab-btn {
+      flex: 1 1 0;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 2.9rem;
+      padding: 0.35rem 0.1rem 0.3rem;
+      font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+      gap: 0.2rem;
+    }
+
+    .u-tab-btn .u-tab-badge {
+      position: absolute;
+      top: 0.15rem;
+      left: calc(50% + 0.55rem);
+      padding: 0.05rem 0.3rem;
+      font-size: 0.62rem;
     }
   }
 
@@ -703,6 +886,11 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
     border-radius: 999px;
     font-size: 0.7rem;
     font-weight: 800;
+  }
+
+  .u-tab-badge-neutro {
+    background: rgba(0, 85, 164, 0.12);
+    color: var(--color-blue, #0055a4);
   }
 
   .u-tab-active .u-tab-badge {
@@ -776,6 +964,16 @@ const defaultTab = tieneTeoria ? "teoria" : "regla";
       background: var(--color-border, #e2ded7);
       border-radius: 999px;
     }
+  }
+
+  .u-panel-flujo[hidden] {
+    display: none;
+  }
+
+  /* En «Práctica» ya están el bloque azul y el menú: sobran los accesos directos */
+  :global(.u-unidad-page[data-tab="practica"] .u-practica-desktop-card),
+  :global(.u-unidad-page[data-tab="practica"] .u-practica-movil-bar) {
+    display: none;
   }
 
   /* Paneles: sin animacion de entrada que retarde o desvanezca el contenido */

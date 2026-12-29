@@ -113,7 +113,7 @@ export const imparfait: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Mientras preparamos la práctica del imparfait: repasa la elección del auxiliar en el passé composé, que usarás al combinar los dos tiempos.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
 
   gruposErrores: [

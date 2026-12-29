@@ -4,11 +4,18 @@ import { withBase } from "../../utils/paths";
 interface Props {
   // «externo»: la página que lo usa envía la solicitud de verdad (modo de prueba); por defecto, simulado.
   envio?: "simulado" | "externo";
+  // Página del reto y texto de la casilla de avisos. Por defecto, los de ¿Avoir o être?
+  url?: string;
+  textoAvisos?: string;
 }
 
-const { envio = "simulado" } = Astro.props;
+const {
+  envio = "simulado",
+  url = "/gramatica/passe-compose/avoir-o-etre/reto/",
+  textoAvisos = "Avísame por correo si preparo un pack de práctica sobre los tiempos del pasado.",
+} = Astro.props;
 const externo = envio === "externo";
-const retoUrl = withBase("/practica/avoir-o-etre/reto/");
+const retoUrl = withBase(url);
 ---
 
 <div class="reto-form-wrap">
@@ -47,7 +54,7 @@ const retoUrl = withBase("/practica/avoir-o-etre/reto/");
 
     <label class="casilla">
       <input type="checkbox" name="avisos" />
-      <span>Avísame por correo si preparo un pack de práctica sobre los tiempos del pasado.</span>
+      <span>{textoAvisos}</span>
     </label>
 
     <p class="reto-form-aviso">
@@ -174,11 +181,11 @@ const retoUrl = withBase("/practica/avoir-o-etre/reto/");
 <script>
   import { leerProgreso, track, varianteActual } from "../../utils/track";
 
-  const form = document.querySelector<HTMLFormElement>("[data-reto-form]");
-  const ok = document.querySelector<HTMLElement>("[data-reto-ok]");
-  const enlace = document.querySelector<HTMLAnchorElement>("[data-reto-enlace]");
+  document.querySelectorAll<HTMLFormElement>("[data-reto-form]").forEach((form) => {
+  const ok = form.parentElement!.querySelector<HTMLElement>("[data-reto-ok]");
+  const enlace = form.parentElement!.querySelector<HTMLAnchorElement>("[data-reto-enlace]");
 
-  form?.addEventListener("submit", (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     const correo = form.elements.namedItem("correo") as HTMLInputElement;
     const error = form.querySelector<HTMLElement>("[data-error]");
@@ -219,5 +226,6 @@ const retoUrl = withBase("/practica/avoir-o-etre/reto/");
       ok.hidden = false;
       ok.focus();
     }
+  });
   });
 </script>

@@ -17,6 +17,8 @@ const dynamicPageModules = import.meta.glob<{
   "./**/\\[*\\].astro",
   "./**/\\[*\\]/**/*.astro",
   "!./niveles/\\[level\\]/index.astro",
+  "!./gramatica/\\[tema\\]/\\[practica\\]/index.astro",
+  "!./practica/\\[...ruta\\].astro",
 ]);
 
 // Páginas dinámicas cuyas rutas se calculan aquí con los mismos datos que su getStaticPaths, en
@@ -36,11 +38,15 @@ const excludedPages = new Set([
   "./404.astro",
   "./proyecto.astro",
   // Práctica «¿Avoir o être?»: la ficha imprimible y el reto no se indexan.
-  "./practica/avoir-o-etre/ficha.astro",
-  "./practica/avoir-o-etre/reto/index.astro",
-  "./practica/avoir-o-etre/reto/verbos-que-cambian-de-auxiliar.astro",
+  "./gramatica/passe-compose/avoir-o-etre/ficha.astro",
+  "./gramatica/passe-compose/avoir-o-etre/reto/index.astro",
+  "./gramatica/passe-compose/avoir-o-etre/reto/verbos-que-cambian-de-auxiliar.astro",
   // Prototipo (noindex; la página principal es el Diseño D): quitar esta línea al publicar la página.
-  "./practica/avoir-o-etre/index.astro",
+  "./gramatica/passe-compose/avoir-o-etre/index.astro",
+  // Prácticas por tema (data/practicas/): muestra sin publicar, noindex.
+  "./gramatica/[tema]/[practica]/index.astro",
+  // Direcciones antiguas: solo redirigen.
+  "./practica/[...ruta].astro",
 ]);
 
 const routeFromFile = (file: string, params: Params = {}) => {

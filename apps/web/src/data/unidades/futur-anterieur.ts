@@ -48,7 +48,7 @@ export const futurAnterieur: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica entrena la elección del auxiliar en pasado. Esa misma elección sirve para formar el futur antérieur; todavía no practica este tiempo completo.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "tiempo", titulo: "Tiempo tras conectores" },

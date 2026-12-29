@@ -79,7 +79,9 @@ export interface Unidad {
   };
   mapaMental?: NodoMapaMental;
 
-  practica?: { titulo: string; texto: string; url: string };
+  // Práctica enlazada desde el tema. «propia»: es de este tema; sin ella es provisional y deja de mostrarse en
+  // cuanto el tema tiene una práctica en data/practicas/.
+  practica?: { titulo: string; texto: string; url: string; propia?: boolean };
   // Grupos de errores propios de cada tema (por ejemplo, las piezas de la fórmula del tiempo verbal).
   // Si existen, el índice y el contenido muestran los errores bajo el título de su grupo.
   gruposErrores?: GrupoErrores[];

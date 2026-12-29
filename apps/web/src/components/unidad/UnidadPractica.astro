@@ -1,19 +1,19 @@
 ---
-import type { Unidad } from "../../data/unidades/tipos";
+// Una tarjeta por práctica del tema. Con más de tres, las demás salen con «Ver todas».
+import type { TarjetaPractica } from "../../data/practicas";
 import { withBase } from "../../utils/paths";
 
 interface Props {
-  practica?: Unidad["practica"];
+  practicas: TarjetaPractica[];
 }
 
-const { practica } = Astro.props;
-if (!practica) return null;
-
-const practicaUrl = withBase(practica.url);
+const { practicas } = Astro.props;
+const VISIBLES = 3;
 ---
 
-<section class="u-seccion u-practica-bloque" id="practica" aria-labelledby="practica-cta-titulo">
-  <div class="u-practica-card">
+<section class="u-seccion u-practica-bloque" id="practica" aria-label="Práctica interactiva">
+  {practicas.map((practica, i) => (
+  <div class:list={["u-practica-card", { "u-practica-extra": i >= VISIBLES }]} hidden={i >= VISIBLES}>
     <div class="u-practica-decoracion" aria-hidden="true">
       <div class="u-decoracion-circulo"></div>
     </div>
@@ -36,13 +36,19 @@ const practicaUrl = withBase(practica.url);
         <span>Práctica interactiva recomendada</span>
       </div>
 
-      <h2 id="practica-cta-titulo" class="u-practica-titulo">
+      <h2 class="u-practica-titulo" tabindex="-1">
         {practica.titulo}
       </h2>
 
       <p class="u-practica-texto">{practica.texto}</p>
 
       <div class="u-practica-garantias">
+        {practica.numFrases && (
+          <span class="u-garantia">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            {practica.numFrases} {practica.numFrases === 1 ? "frase" : "frases"}
+          </span>
+        )}
         <span class="u-garantia">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
           Corrección al instante
@@ -54,7 +60,7 @@ const practicaUrl = withBase(practica.url);
       </div>
 
       <div class="u-practica-accion">
-        <a class="u-btn-practica" href={practicaUrl}>
+        <a class="u-btn-practica" href={withBase(practica.url)}>
           <span>Practicar ahora</span>
           <svg
             width="18"
@@ -74,7 +80,34 @@ const practicaUrl = withBase(practica.url);
       </div>
     </div>
   </div>
+  ))}
+
+  {practicas.length > VISIBLES && (
+    <button class="u-practicas-todas" type="button" data-practicas-todas>
+      Ver todas ({practicas.length})
+    </button>
+  )}
 </section>
+
+<noscript>
+  <style>
+    .u-practica-extra[hidden] {
+      display: block !important;
+    }
+    .u-practicas-todas {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  document.querySelector<HTMLButtonElement>("[data-practicas-todas]")?.addEventListener("click", (evento) => {
+    const extras = document.querySelectorAll<HTMLElement>(".u-practica-extra");
+    extras.forEach((tarjeta) => (tarjeta.hidden = false));
+    extras[0]?.querySelector<HTMLElement>("h2")?.focus();
+    (evento.currentTarget as HTMLElement).hidden = true;
+  });
+</script>
 
 <style>
   .u-seccion {
@@ -90,6 +123,29 @@ const practicaUrl = withBase(practica.url);
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(11, 47, 85, 0.12);
     border: 1px solid rgba(240, 212, 138, 0.3);
+  }
+
+  .u-practica-card + .u-practica-card {
+    margin-top: 1rem;
+  }
+
+  .u-practicas-todas {
+    display: block;
+    min-height: 2.75rem;
+    margin: 1rem auto 0;
+    padding: 0.5rem 1.4rem;
+    border: 1px solid var(--color-blue, #0055a4);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-blue, #0055a4);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .u-practicas-todas[hidden],
+  .u-practica-card[hidden] {
+    display: none;
   }
 
   .u-practica-decoracion {

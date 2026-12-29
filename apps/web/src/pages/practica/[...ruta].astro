@@ -1,0 +1,31 @@
+---
+// Direcciones antiguas de ¿Avoir o être? (publicadas y en correos y PDF): llevan a las nuevas.
+// No usan las redirecciones de astro.config.mjs porque pierden los parámetros (?orden, ?variante, UTM) y el ancla.
+import { withBase } from "../../utils/paths";
+
+export const getStaticPaths = () =>
+  ["", "ficha/", "reto/", "reto/verbos-que-cambian-de-auxiliar/"].map((resto) => ({
+    params: { ruta: `avoir-o-etre/${resto}`.replace(/\/$/, "") },
+    props: { destino: `/gramatica/passe-compose/avoir-o-etre/${resto}` },
+  }));
+
+const destino = withBase(Astro.props.destino);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Esta página cambió de dirección</title>
+    <link rel="canonical" href={new URL(destino, Astro.site)} />
+    <script is:inline define:vars={{ destino }}>
+      window.location.replace(destino + window.location.search + window.location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${destino}`} /></noscript>
+  </head>
+  <body>
+    <p>Esta página cambió de dirección: <a href={destino}>ir a la práctica</a>.</p>
+  </body>
+</html>

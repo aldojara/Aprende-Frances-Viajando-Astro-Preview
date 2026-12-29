@@ -46,12 +46,18 @@ en vivo: las páginas tocadas, la portada y, cuando existan, los formularios.
 
 ## Práctica «¿Avoir o être?» (prototipo)
 
-- Página: `/practica/avoir-o-etre/` · reto: `/practica/avoir-o-etre/reto/` (noindex, fuera del sitemap).
+- Página: `/gramatica/passe-compose/avoir-o-etre/` · reto: `/gramatica/passe-compose/avoir-o-etre/reto/` (noindex, fuera del sitemap).
+  Las prácticas viven en `/gramatica/<tema>/<práctica>/`. Las direcciones antiguas `/practica/avoir-o-etre/…` redirigen a
+  las nuevas con sus parámetros y su ancla (`apps/web/src/pages/practica/[...ruta].astro`).
+- Las demás prácticas se crean con un archivo `apps/web/src/data/practicas/<tema>/<nombre>.json` (formato en
+  `data/practicas/index.ts`). La práctica general de un tema se llama siempre `ejercicios`.
+- La dirección de una práctica es la página de su tema con los ejercicios ya abiertos en la pestaña «Práctica»
+  (`components/unidad/UnidadLeccion.astro`, propiedad `abierta`): no hay una segunda versión que mantener.
 - Formularios reales de la opción 3 · Diseño D (modo de prueba, Google Sheets + Apps Script): ver
   [integraciones/apps-script/README.md](integraciones/apps-script/README.md). Solo se activan con
   `PUBLIC_FORMULARIOS_URL`: en local, en `apps/web/.env`; en lo publicado, la variable del repositorio
   `PUBLIC_FORMULARIOS_URL` (GitHub → Settings → Secrets and variables → Actions → Variables), que usa la compilación.
-  Si se borra la variable, lo publicado vuelve al formulario simulado. La página principal `/practica/avoir-o-etre/` es
+  Si se borra la variable, lo publicado vuelve al formulario simulado. La página principal `/gramatica/passe-compose/avoir-o-etre/` es
   la opción 3 · Diseño D. Las demás opciones del laboratorio se retiraron; están en la etiqueta git
   `laboratorio/archivo`.
 - Contenido (ejercicios, diagnóstico, sesiones, ficha): `apps/web/src/data/practicaAvoirEtre.ts`.
@@ -62,7 +68,7 @@ en vivo: las páginas tocadas, la portada y, cuando existan, los formularios.
   en marcha en `apps/web`):
 
   ```bash
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="public/descargas/ficha-avoir-o-etre-borrador.pdf" http://localhost:4321/practica/avoir-o-etre/ficha/
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="public/descargas/ficha-avoir-o-etre-borrador.pdf" http://localhost:4321/gramatica/passe-compose/avoir-o-etre/ficha/
   ```
 
   Después, volver a compilar para que el PDF nuevo entre en `dist`.

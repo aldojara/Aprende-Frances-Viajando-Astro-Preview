@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import UnidadLeccion from "../../components/unidad/UnidadLeccion.astro";
+import PracticaAvoirEtre from "../../components/practica/PracticaAvoirEtre.astro";
 import { passeCompose } from "../../data/unidades/passe-compose";
 
 const title = `${passeCompose.titulo} · Lección y práctica interactiva`;
@@ -8,5 +9,7 @@ const description = passeCompose.objetivo;
 ---
 
 <BaseLayout title={title} description={description}>
-  <UnidadLeccion unidad={passeCompose} mostrarPestanasPendientes />
+  <UnidadLeccion unidad={passeCompose} mostrarPestanasPendientes>
+    <PracticaAvoirEtre slot="practica-propia" />
+  </UnidadLeccion>
 </BaseLayout>

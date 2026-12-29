@@ -1,0 +1,18 @@
+---
+// Dirección propia de la práctica (TikTok, YouTube, correos): el tema, con estos ejercicios ya abiertos.
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import UnidadLeccion from "../../../../components/unidad/UnidadLeccion.astro";
+import PracticaAvoirEtre from "../../../../components/practica/PracticaAvoirEtre.astro";
+import { passeCompose } from "../../../../data/unidades/passe-compose";
+---
+
+<!-- Prototipo: al publicarla, quitar «robots» aquí y su línea en sitemap.xml.ts -->
+<BaseLayout
+  title="¿Avoir o être? Mira, entiende y vuelve a probar"
+  description="Prototipo: práctica con ayuda para cada error."
+  robots="noindex,nofollow"
+>
+  <UnidadLeccion unidad={passeCompose} mostrarPestanasPendientes abierta="avoir-o-etre">
+    <PracticaAvoirEtre slot="practica-propia" />
+  </UnidadLeccion>
+</BaseLayout>

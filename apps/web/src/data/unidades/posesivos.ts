@@ -46,7 +46,7 @@ export const posesivos: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Esta práctica trabaja la elección del auxiliar en pasado. Todavía no practica posesivos.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "concordancia", titulo: "Concordancia" },

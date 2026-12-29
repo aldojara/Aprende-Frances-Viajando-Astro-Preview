@@ -1,12 +1,17 @@
 ---
 import type { Unidad } from "../../data/unidades/tipos";
+import type { VideoCortoListo } from "../../data/unidades/videosCortos";
 
 interface Props {
   ejemplos?: Unidad["ejemplos"];
+  videosCortos?: VideoCortoListo[];
 }
 
-const { ejemplos } = Astro.props;
+const { ejemplos, videosCortos = [] } = Astro.props;
 if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
+
+// El vídeo de tipo «ejemplo» se abre también desde su frase, en la ventana de UnidadVideoDialogo.astro.
+const videoDe = (frase: string) => videosCortos.find((video) => video.tipo === "ejemplo" && video.frase === frase);
 ---
 
 <section class="u-seccion u-ejemplos" id="ejemplos" aria-labelledby="ejemplos-titulo">
@@ -28,7 +33,9 @@ if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
 
     <div class="u-tabla-ejemplos-body">
       {
-        ejemplos.items.map((item, index) => (
+        ejemplos.items.map((item, index) => {
+          const video = videoDe(item.fr);
+          return (
           <article class="u-ejemplo-fila">
             <span class="u-fila-num">{index + 1}</span>
 
@@ -36,6 +43,17 @@ if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
               <p class="u-fila-fr" lang="fr">
                 {item.fr}
               </p>
+              {video && (
+                <a
+                  class="u-fila-video"
+                  href={video.url}
+                  data-corto={video.youtubeId}
+                  data-corto-titulo={video.titulo}
+                  data-corto-provisional={video.provisional ? "" : undefined}
+                >
+                  <span aria-hidden="true">▶</span> Ver explicación
+                </a>
+              )}
             </div>
 
             <div class="u-fila-es-col">
@@ -58,7 +76,8 @@ if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
               )}
             </div>
           </article>
-        ))
+          );
+        })
       }
     </div>
   </div>
@@ -174,6 +193,17 @@ if (!ejemplos || !ejemplos.items || ejemplos.items.length === 0) return null;
     font-weight: 700;
     color: var(--color-blue-dark, #0b2f55);
     line-height: 1.4;
+  }
+
+  .u-fila-video {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-height: 1.75rem;
+    margin-top: 0.25rem;
+    color: var(--color-blue, #0055a4);
+    font-size: 0.85rem;
+    font-weight: 700;
   }
 
   .u-fila-es {

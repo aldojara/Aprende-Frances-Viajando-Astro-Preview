@@ -100,7 +100,7 @@ export const pronombresComplemento: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "Mientras preparamos la práctica de pronombres complemento: repasa la elección del auxiliar en el passé composé.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
   },
   gruposErrores: [
     { id: "eleccion", titulo: "¿Qué pronombre?", descripcion: "Le, lui o el pronombre tónico." },

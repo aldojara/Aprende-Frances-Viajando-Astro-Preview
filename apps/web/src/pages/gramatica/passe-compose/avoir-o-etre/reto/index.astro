@@ -1,9 +1,9 @@
 ---
-import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import { PROTOTIPO, sesiones, tipos } from "../../../../data/practicaAvoirEtre";
-import { withBase } from "../../../../utils/paths";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import { PROTOTIPO, sesiones, tipos } from "../../../../../data/practicaAvoirEtre";
+import { withBase } from "../../../../../utils/paths";
 
-const sesionUrl = (slug: string) => withBase(`/practica/avoir-o-etre/reto/${slug}/`);
+const sesionUrl = (slug: string) => withBase(`/gramatica/passe-compose/avoir-o-etre/reto/${slug}/`);
 ---
 
 <BaseLayout
@@ -55,7 +55,7 @@ const sesionUrl = (slug: string) => withBase(`/practica/avoir-o-etre/reto/${slug
 
         <p class="reto-hub-nota">
           Tu avance se guarda solo en este navegador y dispositivo.
-          <a href={withBase("/practica/avoir-o-etre/")} data-volver>Volver a la ficha y la práctica</a>
+          <a href={withBase("/gramatica/passe-compose/avoir-o-etre/")} data-volver>Volver a la ficha y la práctica</a>
         </p>
       </div>
     </section>
@@ -141,9 +141,9 @@ const sesionUrl = (slug: string) => withBase(`/practica/avoir-o-etre/reto/${slug
 </style>
 
 <script>
-  import { ordenEstandar } from "../../../../data/practicaAvoirEtre";
-  import { leerOrden } from "../../../../utils/diagnostico";
-  import { guardarProgreso, leerProgreso, propagarVariante } from "../../../../utils/track";
+  import { ordenEstandar } from "../../../../../data/practicaAvoirEtre";
+  import { leerOrden } from "../../../../../utils/diagnostico";
+  import { guardarProgreso, leerProgreso, propagarVariante } from "../../../../../utils/track";
 
   const lista = document.querySelector<HTMLElement>("[data-sesiones]");
   const texto = document.querySelector<HTMLElement>("[data-orden-texto]");

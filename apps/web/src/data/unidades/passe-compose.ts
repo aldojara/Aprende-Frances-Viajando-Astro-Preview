@@ -124,7 +124,8 @@ export const passeCompose: Unidad = {
   practica: {
     titulo: "¿Avoir o être?",
     texto: "¿Dudas entre avoir y être? Practica con frases reales y corrección al momento.",
-    url: "/practica/avoir-o-etre/",
+    url: "/gramatica/passe-compose/avoir-o-etre/",
+    propia: true,
   },
 
   gruposErrores: [

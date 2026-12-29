@@ -1,12 +1,12 @@
 ---
-import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import EjerciciosCorregibles from "../../../../components/practica/EjerciciosCorregibles.astro";
-import { PROTOTIPO, sesiones, tipos } from "../../../../data/practicaAvoirEtre";
-import { withBase } from "../../../../utils/paths";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import EjerciciosCorregibles from "../../../../../components/practica/EjerciciosCorregibles.astro";
+import { PROTOTIPO, sesiones, tipos } from "../../../../../data/practicaAvoirEtre";
+import { withBase } from "../../../../../utils/paths";
 
 const sesion = sesiones.T3!;
 const tipo = tipos.find((t) => t.id === sesion.tipo)!;
-const retoUrl = withBase("/practica/avoir-o-etre/reto/");
+const retoUrl = withBase("/gramatica/passe-compose/avoir-o-etre/reto/");
 ---
 
 <BaseLayout
@@ -155,7 +155,7 @@ const retoUrl = withBase("/practica/avoir-o-etre/reto/");
 </style>
 
 <script>
-  import { propagarVariante } from "../../../../utils/track";
+  import { propagarVariante } from "../../../../../utils/track";
 
   propagarVariante();
   const fin = document.querySelector<HTMLElement>("[data-sesion-fin]");
