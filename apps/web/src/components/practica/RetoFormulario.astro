@@ -181,11 +181,11 @@ const retoUrl = withBase(url);
 <script>
   import { leerProgreso, track, varianteActual } from "../../utils/track";
 
-  const form = document.querySelector<HTMLFormElement>("[data-reto-form]");
-  const ok = document.querySelector<HTMLElement>("[data-reto-ok]");
-  const enlace = document.querySelector<HTMLAnchorElement>("[data-reto-enlace]");
+  document.querySelectorAll<HTMLFormElement>("[data-reto-form]").forEach((form) => {
+  const ok = form.parentElement!.querySelector<HTMLElement>("[data-reto-ok]");
+  const enlace = form.parentElement!.querySelector<HTMLAnchorElement>("[data-reto-enlace]");
 
-  form?.addEventListener("submit", (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     const correo = form.elements.namedItem("correo") as HTMLInputElement;
     const error = form.querySelector<HTMLElement>("[data-error]");
@@ -226,5 +226,6 @@ const retoUrl = withBase(url);
       ok.hidden = false;
       ok.focus();
     }
+  });
   });
 </script>

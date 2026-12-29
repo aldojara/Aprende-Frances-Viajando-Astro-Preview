@@ -150,6 +150,8 @@ export const practicas = Object.entries(import.meta.glob<Practica>("./**/*.json"
 );
 
 export interface TarjetaPractica {
+  // Solo en las prácticas propias del tema, que se abren dentro de su pestaña «Práctica».
+  id?: string;
   titulo: string;
   texto: string;
   url: string;
@@ -162,7 +164,8 @@ export interface TarjetaPractica {
 export function tarjetasDePractica(unidad: Unidad): TarjetaPractica[] {
   const nuevas = practicas
     .filter((practica) => practica.tema === unidad.slug)
-    .map(({ titulo, descripcion, url, frases, grupos }) => ({
+    .map(({ id, titulo, descripcion, url, frases, grupos }) => ({
+      id,
       titulo,
       texto: descripcion,
       url,
@@ -170,5 +173,7 @@ export function tarjetasDePractica(unidad: Unidad): TarjetaPractica[] {
       grupos: grupos.map((grupo) => grupo.id),
     }));
   const { practica } = unidad;
-  return practica && (practica.propia || !nuevas.length) ? [{ ...practica, grupos: [] }, ...nuevas] : nuevas;
+  if (!practica || (!practica.propia && nuevas.length)) return nuevas;
+  const id = practica.propia ? practica.url.split("/").at(-2) : undefined;
+  return [{ ...practica, id, grupos: [] }, ...nuevas];
 }

@@ -1,0 +1,149 @@
+---
+// Cabecera de unos ejercicios dentro de la pestaña «Práctica»: título, ficha y avance. En el celular, sin menú
+// lateral, también el botón para cerrarlos. Cada práctica actualiza data-progreso-cuenta y data-progreso-fill.
+import { withBase } from "../../utils/paths";
+
+interface Props {
+  // Slug del tema.
+  tema: string;
+  titulo: string;
+  numFrases: number;
+  // Texto del botón de la ficha; sin él, no hay botón. Lo abre data-abrir-ficha.
+  ficha?: string;
+}
+
+const { tema, titulo, numFrases, ficha } = Astro.props;
+---
+
+<header class="p-cabecera">
+  <a class="p-cerrar" href={withBase(`/gramatica/${tema}/#practica`)}><span aria-hidden="true">×</span> Cerrar práctica</a>
+  <div class="p-fila">
+    <h2 tabindex="-1">{titulo}</h2>
+    {
+      ficha && (
+        <button class="p-ficha" type="button" aria-haspopup="dialog" data-abrir-ficha>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          <span>{ficha}</span>
+        </button>
+      )
+    }
+  </div>
+  <div class="p-avance">
+    <p>Frases respondidas <strong data-progreso-cuenta>0 de {numFrases}</strong></p>
+    <div class="p-avance-barra" aria-hidden="true"><div data-progreso-fill style="width: 0%;"></div></div>
+  </div>
+</header>
+
+<style>
+  .p-cabecera {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .p-cerrar {
+    justify-self: start;
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--color-border, #e2ded7);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-blue-dark, #0b2f55);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* Con el menú lateral a la vista no hace falta */
+  @media (min-width: 1024px) {
+    .p-cerrar {
+      display: none;
+    }
+  }
+
+  h2:focus {
+    outline: none;
+  }
+
+  .p-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h2 {
+    flex: 1 1 18rem;
+    color: var(--color-blue-dark, #0b2f55);
+    font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+    line-height: 1.2;
+  }
+
+  .p-ficha {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.45rem 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-gold, #b8860b);
+    color: #1a1608;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .p-ficha:hover {
+    background: #9c7108;
+    color: #ffffff;
+  }
+
+  .p-cabecera :is(a, button):focus-visible {
+    outline: 3px solid var(--color-blue, #0055a4);
+    outline-offset: 2px;
+  }
+
+  .p-avance p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.3rem;
+    color: var(--color-text-muted, #6d6861);
+    font-size: 0.85rem;
+  }
+
+  .p-avance strong {
+    color: var(--color-blue-dark, #0b2f55);
+  }
+
+  .p-avance-barra {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-border, #e2ded7);
+    overflow: hidden;
+  }
+
+  .p-avance-barra div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-blue, #0055a4);
+    transition: width 0.2s ease;
+  }
+
+  @media (max-width: 640px) {
+    .p-cabecera {
+      gap: 0.45rem;
+      margin-block: -1.25rem 1rem;
+    }
+
+    h2 {
+      flex-basis: 100%;
+    }
+  }
+</style>

@@ -51,6 +51,8 @@ en vivo: las páginas tocadas, la portada y, cuando existan, los formularios.
   las nuevas con sus parámetros y su ancla (`apps/web/src/pages/practica/[...ruta].astro`).
 - Las demás prácticas se crean con un archivo `apps/web/src/data/practicas/<tema>/<nombre>.json` (formato en
   `data/practicas/index.ts`). La práctica general de un tema se llama siempre `ejercicios`.
+- La dirección de una práctica es la página de su tema con los ejercicios ya abiertos en la pestaña «Práctica»
+  (`components/unidad/UnidadLeccion.astro`, propiedad `abierta`): no hay una segunda versión que mantener.
 - Formularios reales de la opción 3 · Diseño D (modo de prueba, Google Sheets + Apps Script): ver
   [integraciones/apps-script/README.md](integraciones/apps-script/README.md). Solo se activan con
   `PUBLIC_FORMULARIOS_URL`: en local, en `apps/web/.env`; en lo publicado, la variable del repositorio

@@ -1,29 +1,211 @@
 ---
-// Columna lateral: secciones de la pestaña abierta (datos en utils/indiceUnidad.ts) o de una práctica.
-import type { TabToc } from "../../utils/indiceUnidad";
+import type { TarjetaPractica } from "../../data/practicas";
+import type { Unidad } from "../../data/unidades/tipos";
+import { withBase } from "../../utils/paths";
 
 interface Props {
-  tabTocs: TabToc[];
+  unidad: Unidad;
+  tieneTeoria: boolean;
+  tieneMaterial: boolean;
+  teoriaPendiente?: boolean;
+  materialPendiente?: boolean;
+  practicas: TarjetaPractica[];
+  // «undefined»: el tema no lleva la pestaña de vídeos cortos.
+  videosCortos?: "listos" | "pendientes";
   defaultTab: string;
-  titulo?: string;
+  // Práctica con la que se abre la página (su dirección propia).
+  abierta?: string;
 }
 
-const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
+const { unidad, tieneTeoria, tieneMaterial, teoriaPendiente, materialPendiente, practicas, videosCortos, defaultTab, abierta } = Astro.props;
+const urlTema = withBase(`/gramatica/${unidad.slug}/`);
+const tabInicial = abierta ? "practica" : defaultTab;
+
+function formaCortaError(mal: string): string {
+  const palabras = mal.trim().replace(/[.!?]+$/, "").split(/\s+/);
+  if (palabras.length >= 4 && (palabras[1].includes("n'") || palabras[1] === "ne")) {
+    return palabras.slice(0, 4).join(" ") + "…";
+  }
+  const cant = (palabras[0].includes("'") || palabras.length <= 2) ? 2 : 3;
+  return palabras.slice(0, Math.min(cant, palabras.length)).join(" ") + "…";
+}
+
+interface TocItem {
+  id: string;
+  label: string;
+  badge?: string;
+  isError?: boolean;
+  // Práctica propia del tema: su línea va bajo «Práctica interactiva» y abre los ejercicios.
+  url?: string;
+}
+
+interface TocSubGrupo {
+  id: string;
+  titulo: string;
+  items: TocItem[];
+}
+
+interface TabToc {
+  tabId: string;
+  tabLabel: string;
+  items?: TocItem[];
+  subGrupos?: TocSubGrupo[];
+  itemFinal?: TocItem;
+}
+
+const tabTocs: TabToc[] = [];
+
+// 1. Pestaña Teoría
+if (tieneTeoria) {
+  const itemsTeoria: TocItem[] = [];
+  if (unidad.ideaClave) {
+    itemsTeoria.push({ id: "idea-clave", label: "Idea clave" });
+  }
+  if (unidad.videoTeoria) {
+    itemsTeoria.push({ id: "video-teoria", label: "Vídeo de la teoría" });
+  }
+  if (unidad.audioResumen) {
+    itemsTeoria.push({ id: "audio-resumen", label: "¿Prefieres escucharlo?" });
+  }
+  tabTocs.push({ tabId: "teoria", tabLabel: "Teoría", items: itemsTeoria });
+}
+
+if (teoriaPendiente) {
+  tabTocs.push({ tabId: "teoria", tabLabel: "Teoría", items: [{ id: "teoria-pendiente", label: "Próximamente" }] });
+}
+
+// Pestaña Vídeos cortos
+if (videosCortos) {
+  tabTocs.push({
+    tabId: "videos",
+    tabLabel: "Vídeos cortos",
+    items: [videosCortos === "listos" ? { id: "videos-cortos", label: "Vídeos cortos" } : { id: "videos-pendiente", label: "Próximamente" }],
+  });
+}
+
+// 2. Pestaña Aprende la regla
+const itemsRegla: TocItem[] = [];
+if (!tieneTeoria && unidad.ideaClave) {
+  itemsRegla.push({ id: "idea-clave", label: "Idea clave" });
+}
+if (unidad.usos && unidad.usos.length > 0) {
+  itemsRegla.push({ id: "usos", label: "Cuándo se usa" });
+}
+if (unidad.formacion) {
+  itemsRegla.push({ id: "formacion", label: "Cómo se forma" });
+}
+if (unidad.consulta && unidad.consulta.length > 0) {
+  itemsRegla.push({ id: "consulta", label: "Tablas de consulta rápida" });
+}
+tabTocs.push({ tabId: "regla", tabLabel: "Aprende la regla", items: itemsRegla });
+
+// 3. Pestaña Errores típicos (Ronda 6: Agrupados si existen gruposErrores)
+if (unidad.gruposErrores && unidad.gruposErrores.length > 0 && unidad.errores && unidad.errores.length > 0) {
+  const subGrupos: TocSubGrupo[] = [];
+  const erroresConIndice = unidad.errores.map((item, idx) => ({ ...item, globalIdx: idx + 1 }));
+
+  unidad.gruposErrores.forEach((grupo) => {
+    const erroresGrupo = erroresConIndice.filter((e) => e.grupo === grupo.id);
+    if (erroresGrupo.length > 0) {
+      subGrupos.push({
+        id: `grupo-${grupo.id}`,
+        titulo: grupo.titulo,
+        items: erroresGrupo.map((err) => ({
+          id: `error-${err.globalIdx}`,
+          label: err.corto || formaCortaError(err.mal),
+          isError: true,
+        })),
+      });
+    }
+  });
+
+  const itemFinal: TocItem | undefined =
+    unidad.resumen && unidad.resumen.length > 0
+      ? { id: "resumen", label: "Para recordar" }
+      : undefined;
+
+  tabTocs.push({
+    tabId: "errores",
+    tabLabel: "Errores típicos",
+    subGrupos,
+    itemFinal,
+  });
+} else {
+  // Fallback sin grupos (Ronda 5)
+  const itemsErrores: TocItem[] = [];
+  if (unidad.errores && unidad.errores.length > 0) {
+    unidad.errores.forEach((err, idx) => {
+      itemsErrores.push({
+        id: `error-${idx + 1}`,
+        label: err.corto || formaCortaError(err.mal),
+        badge: `#${String(idx + 1).padStart(2, "0")}`,
+        isError: true,
+      });
+    });
+  }
+  if (unidad.resumen && unidad.resumen.length > 0) {
+    itemsErrores.push({ id: "resumen", label: "Para recordar" });
+  }
+  tabTocs.push({ tabId: "errores", tabLabel: "Errores típicos", items: itemsErrores });
+}
+
+// 4. Pestaña Práctica: el mismo menú con los ejercicios cerrados o abiertos
+const itemsPractica: TocItem[] = [];
+if (practicas.length > 0) {
+  itemsPractica.push({ id: "practica", label: "Práctica interactiva" });
+  for (const { id, titulo, url } of practicas) {
+    if (id) itemsPractica.push({ id, label: titulo, url: withBase(url) });
+  }
+}
+if (unidad.ejemplos && unidad.ejemplos.items && unidad.ejemplos.items.length > 0) {
+  itemsPractica.push({ id: "ejemplos", label: unidad.ejemplos.titulo || "Ejemplos en contexto" });
+}
+if (unidad.aplicacion) {
+  itemsPractica.push({ id: "aplicacion", label: "Tu turno" });
+}
+if (unidad.captacion) {
+  itemsPractica.push({ id: "captacion", label: unidad.captacion.titulo || "Recursos adicionales" });
+}
+if (unidad.relacionados && unidad.relacionados.length > 0) {
+  itemsPractica.push({ id: "relacionados", label: "Sigue aprendiendo" });
+}
+tabTocs.push({ tabId: "practica", tabLabel: "Práctica", items: itemsPractica });
+
+// 5. Pestaña Material adicional
+if (tieneMaterial) {
+  const itemsMaterial: TocItem[] = [];
+  if (unidad.infografia) {
+    itemsMaterial.push({ id: "subpanel-infografia", label: "Infografía visual" });
+  }
+  if (unidad.mapaMental) {
+    itemsMaterial.push({ id: "subpanel-mapa", label: "Mapa mental" });
+  }
+  if (unidad.tarjetasDidacticas && unidad.tarjetasDidacticas.length > 0) {
+    itemsMaterial.push({ id: "subpanel-tarjetas", label: "Tarjetas didácticas" });
+  }
+  if (unidad.descargas && unidad.descargas.length > 0) {
+    itemsMaterial.push({ id: "subpanel-descargas", label: "Descargas (PDF / Ficha)" });
+  }
+  tabTocs.push({ tabId: "material", tabLabel: "Material adicional", items: itemsMaterial });
+}
+if (materialPendiente) {
+  tabTocs.push({ tabId: "material", tabLabel: "Material adicional", items: [{ id: "material-pendiente", label: "Próximamente" }] });
+}
 ---
 
-<nav class="u-contextual-toc" aria-label={titulo} data-contextual-toc>
+<nav class="u-contextual-toc" aria-label="En esta pestaña" data-contextual-toc>
   <div class="u-toc-header">
     <span class="u-toc-eyebrow" aria-hidden="true">Índice</span>
-    <h3 class="u-toc-titulo">{titulo}</h3>
+    <h3 class="u-toc-titulo">En esta pestaña</h3>
   </div>
 
   <div class="u-toc-listas-wrap">
     {
       tabTocs.map((grupo) => (
         <div
-          class={`u-toc-tab-group ${grupo.tabId === defaultTab ? "u-toc-group-active" : ""}`}
+          class={`u-toc-tab-group ${grupo.tabId === tabInicial ? "u-toc-group-active" : ""}`}
           data-toc-group={grupo.tabId}
-          hidden={grupo.tabId !== defaultTab}
+          hidden={grupo.tabId !== tabInicial}
         >
           <span class="u-toc-group-title sr-only">{grupo.tabLabel}</span>
 
@@ -33,7 +215,7 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
               {grupo.subGrupos.map((sg) => (
                 <div class="u-toc-subgrupo">
                   <a
-                    href={`#${sg.id}`}
+                    href={`${urlTema}#${sg.id}`}
                     class="u-toc-link u-toc-link-subgrupo"
                     data-toc-target={sg.id}
                   >
@@ -44,7 +226,7 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
                     {sg.items.map((subItem) => (
                       <li class="u-toc-item u-toc-item-sub">
                         <a
-                          href={`#${subItem.id}`}
+                          href={`${urlTema}#${subItem.id}`}
                           class="u-toc-link u-toc-link-nested"
                           data-toc-target={subItem.id}
                         >
@@ -59,7 +241,7 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
               {grupo.itemFinal && (
                 <div class="u-toc-item-final">
                   <a
-                    href={`#${grupo.itemFinal.id}`}
+                    href={`${urlTema}#${grupo.itemFinal.id}`}
                     class="u-toc-link u-toc-link-final"
                     data-toc-target={grupo.itemFinal.id}
                   >
@@ -72,11 +254,13 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
             /* Visualización estándar plana */
             <ul class="u-toc-lista" role="list">
               {grupo.items?.map((item) => (
-                <li class={`u-toc-item ${item.isError ? "u-toc-item-error" : ""}`} data-toc-espera={item.soloSiExiste ? item.id : undefined} hidden={item.soloSiExiste}>
+                <li class={`u-toc-item ${item.isError ? "u-toc-item-error" : ""}`}>
                   <a
-                    href={`#${item.id}`}
-                    class="u-toc-link"
-                    data-toc-target={item.id}
+                    href={item.url ?? `${urlTema}#${item.id}`}
+                    class:list={["u-toc-link", { "u-toc-link-practica": item.url, "u-toc-link-active": item.url && item.id === abierta }]}
+                    aria-current={item.url && item.id === abierta ? "location" : undefined}
+                    data-toc-target={item.url ? undefined : item.id}
+                    data-toc-practica={item.url && item.id}
                   >
                     {item.badge && <span class="u-toc-badge">{item.badge}</span>}
                     <span class="u-toc-label">{item.label}</span>
@@ -119,7 +303,8 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
     const groups = Array.from(toc.querySelectorAll("[data-toc-group]"));
     const allLinks = Array.from(toc.querySelectorAll(".u-toc-link"));
 
-    function actualizarGrupoToc(tabId) {
+    // Con una práctica abierta queda marcada su línea; si no, la sección que se está viendo.
+    function actualizarGrupoToc(tabId, practica) {
       if (!tabId) return;
       groups.forEach((g) => {
         const match = g.dataset.tocGroup === tabId;
@@ -131,10 +316,13 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
           g.classList.remove("u-toc-group-active");
         }
       });
+      practicaAbierta = practica;
+      marcarLinkActivo(practica);
       iniciarScrollSpy();
     }
 
     // Exponer para que UnidadLeccion pueda notificar el cambio de pestaña
+    let practicaAbierta = toc.querySelector("[data-toc-practica][aria-current]")?.dataset.tocPractica;
     window.__actualizarIndiceContextual = actualizarGrupoToc;
 
     // Manejar clics en enlaces con desplazamiento suave y soporte para subsecciones
@@ -180,7 +368,7 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
       if (!activeGroup) return;
       const links = activeGroup.querySelectorAll(".u-toc-link");
       links.forEach((l) => {
-        const match = l.dataset.tocTarget === id;
+        const match = Boolean(id) && (l.dataset.tocPractica ?? l.dataset.tocTarget) === id;
         if (match) {
           l.classList.add("u-toc-link-active");
           l.setAttribute("aria-current", "location");
@@ -194,7 +382,7 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
     let observer = null;
     function iniciarScrollSpy() {
       if (observer) observer.disconnect();
-      if (!window.IntersectionObserver) return;
+      if (practicaAbierta || !window.IntersectionObserver) return;
 
       const activeGroup = toc.querySelector(".u-toc-group-active");
       if (!activeGroup) return;
@@ -208,6 +396,8 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
 
       observer = new IntersectionObserver(
         (entries) => {
+          // Avisos atrasados de antes de abrir unos ejercicios.
+          if (practicaAbierta) return;
           const visible = entries.find((e) => e.isIntersecting);
           if (visible && visible.target) {
             marcarLinkActivo(visible.target.id);
@@ -223,18 +413,6 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
     }
 
     setTimeout(iniciarScrollSpy, 300);
-
-    // Secciones que aparecen después (el resultado de una práctica): su enlace sale con ellas.
-    // La columna va antes que el contenido: hay que esperar a que la página esté completa.
-    document.addEventListener("DOMContentLoaded", () => {
-      toc.querySelectorAll("[data-toc-espera]").forEach((item) => {
-        const seccion = document.getElementById(item.dataset.tocEspera);
-        if (!seccion) return;
-        const sincronizar = () => (item.hidden = seccion.hidden);
-        new MutationObserver(sincronizar).observe(seccion, { attributes: true, attributeFilter: ["hidden"] });
-        sincronizar();
-      });
-    });
   })();
 </script>
 
@@ -291,10 +469,6 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
 
   .u-toc-item {
     display: flex;
-  }
-
-  .u-toc-item[hidden] {
-    display: none;
   }
 
   .u-toc-link {
@@ -391,6 +565,10 @@ const { tabTocs, defaultTab, titulo = "En esta pestaña" } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
+  }
+
+  .u-toc-link-practica {
+    margin-left: 0.85rem;
   }
 
   .u-toc-link-nested {

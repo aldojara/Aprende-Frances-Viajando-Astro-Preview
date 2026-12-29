@@ -12,14 +12,14 @@ const { ficha } = Astro.props;
 const archivo = ficha.archivo && withBase(ficha.archivo);
 ---
 
-<dialog class="ficha-modal" aria-labelledby="ficha-titulo" data-ficha data-archivo={archivo}>
+<dialog class="ficha-modal" aria-label={ficha.titulo} data-ficha data-archivo={archivo}>
   <div class="ficha-caja">
     <button type="button" class="ficha-cerrar" aria-label="Cerrar ventana" data-ficha-cerrar>×</button>
     <div class="ficha-cabeza">
       <span class="ficha-icono" aria-hidden="true">📄</span>
       <div>
         <p class="ficha-eyebrow">Descarga gratuita</p>
-        <h2 id="ficha-titulo">{ficha.titulo}</h2>
+        <h2>{ficha.titulo}</h2>
       </div>
     </div>
     <p class="ficha-desc">{ficha.descripcion}</p>
@@ -47,17 +47,17 @@ const archivo = ficha.archivo && withBase(ficha.archivo);
 </dialog>
 
 <script>
-  const ventana = document.querySelector<HTMLDialogElement>("[data-ficha]");
-  const form = ventana?.querySelector<HTMLFormElement>("[data-ficha-form]");
-  const error = ventana?.querySelector<HTMLElement>("[data-ficha-error]");
-  const exito = ventana?.querySelector<HTMLElement>("[data-ficha-exito]");
-  if (ventana && form && error && exito) {
+  document.querySelectorAll<HTMLDialogElement>("[data-ficha]").forEach((ventana) => {
+  const form = ventana.querySelector<HTMLFormElement>("[data-ficha-form]");
+  const error = ventana.querySelector<HTMLElement>("[data-ficha-error]");
+  const exito = ventana.querySelector<HTMLElement>("[data-ficha-exito]");
+  if (!form || !error || !exito) return;
     const correo = form.elements.namedItem("correo") as HTMLInputElement;
     const mostrarError = (hay: boolean) => {
       error.hidden = !hay;
       correo.setAttribute("aria-invalid", String(hay));
     };
-    document.querySelectorAll("[data-abrir-ficha]").forEach((boton) =>
+    ventana.closest("[data-practica-root]")?.querySelectorAll("[data-abrir-ficha]").forEach((boton) =>
       boton.addEventListener("click", () => {
         form.reset();
         form.hidden = false;
@@ -87,7 +87,7 @@ const archivo = ficha.archivo && withBase(ficha.archivo);
         enlace.click();
       }
     });
-  }
+  });
 </script>
 
 <style>

@@ -4,7 +4,7 @@
 import type { Ejercicio, PracticaLista } from "../../data/practicas";
 import { withBase } from "../../utils/paths";
 import FichaPorCorreo from "./FichaPorCorreo.astro";
-import PracticaMarco from "./PracticaMarco.astro";
+import PracticaCabecera from "./PracticaCabecera.astro";
 import RetoFormulario from "./RetoFormulario.astro";
 
 interface Props {
@@ -12,7 +12,8 @@ interface Props {
 }
 
 const { practica } = Astro.props;
-const { unidad, grupos, frases, refuerzos, ficha, reto } = practica;
+const { id, unidad, grupos, frases, refuerzos, ficha, reto } = practica;
+// Va dentro de la página del tema, a veces con otras prácticas: todos los id llevan delante el de la práctica.
 
 const urlTema = withBase(`/gramatica/${unidad.slug}/`);
 const gruposDelTema = new Set(unidad.gruposErrores?.map((grupo) => grupo.id));
@@ -22,18 +23,16 @@ const idTeoria = unidad.videoTeoria?.url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]
 const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
 ---
 
-<PracticaMarco unidad={unidad} titulo={practica.titulo} numFrases={frases.length} ficha={ficha && "Descargar la ficha en PDF"}>
-  <div class="practica-modulo" data-practica-root>
-    <section id="practica" aria-labelledby="ejercicios-titulo">
-    <h2 id="ejercicios-titulo" class="visually-hidden">Ejercicios</h2>
+<div class="practica-modulo" data-practica-root>
+    <PracticaCabecera tema={unidad.slug} titulo={practica.titulo} numFrases={frases.length} ficha={ficha && "Descargar la ficha en PDF"} />
 
     {
       grupos.map((grupo) => (
-        <section class="grupo-practica-bloque" id={`grupo-${grupo.id}`} data-grupo={grupo.id} aria-labelledby={`titulo-${grupo.id}`}>
+        <section class="grupo-practica-bloque" id={`${id}-grupo-${grupo.id}`} data-grupo={grupo.id} aria-labelledby={`${id}-titulo-${grupo.id}`}>
           <div class="grupo-practica-header">
             <div>
               <span class="grupo-subtag">Grupo de errores</span>
-              <h3 id={`titulo-${grupo.id}`} class="grupo-titulo">{grupo.titulo}</h3>
+              <h3 id={`${id}-titulo-${grupo.id}`} class="grupo-titulo">{grupo.titulo}</h3>
               {grupo.descripcion && <p class="grupo-desc">{grupo.descripcion}</p>}
             </div>
           </div>
@@ -44,7 +43,7 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
               const [antes, despues] = partes(frase);
               const idVideo = frase.video?.youtubeId ?? idTeoria;
               return (
-                <article class="frase-card" id={`frase-${frase.id}`} data-frase data-correcta={frase.opciones.indexOf(frase.correcta)}>
+                <article class="frase-card" id={`${id}-frase-${frase.id}`} data-frase data-correcta={frase.opciones.indexOf(frase.correcta)}>
                   <div class="frase-cabeza">
                     <span class="frase-numero">Frase {indice + 1}</span>
                     <span class="frase-estado-pill" data-pill hidden />
@@ -60,7 +59,7 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
                     <div class="frase-opciones-grid">
                       {frase.opciones.map((opcion, i) => (
                         <label class="opcion-radio-label">
-                          <input type="radio" name={`resp-${frase.id}`} value={i} class="opcion-radio-input" />
+                          <input type="radio" name={`${id}-resp-${frase.id}`} value={i} class="opcion-radio-input" />
                           <span lang="fr" data-opcion-texto>{opcion}</span>
                         </label>
                       ))}
@@ -90,13 +89,13 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
                               type="button"
                               class="btn-ver-video-teoria"
                               aria-expanded="false"
-                              aria-controls={`video-${frase.id}`}
+                              aria-controls={`${id}-video-${frase.id}`}
                               data-video-boton
                             >
                               <span aria-hidden="true">▶</span>
                               <span>{frase.video ? "Ver el vídeo de este error" : "Ver la explicación en el vídeo del tema"}</span>
                             </button>
-                            <div class="video-zona" id={`video-${frase.id}`} data-video-zona hidden>
+                            <div class="video-zona" id={`${id}-video-${frase.id}`} data-video-zona hidden>
                               <div
                                 class:list={["video-marco", { "video-vertical": frase.video }]}
                                 data-video-marco={idVideo}
@@ -183,10 +182,9 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
       <button type="button" class="btn-primario" data-corregir-todo>Corregir toda la práctica</button>
       <button type="button" class="btn-ghost" data-reintentar>Empezar de nuevo</button>
     </div>
-    </section>
 
-    <section class="practica-resumen-global card-bloque" id="resultado" aria-labelledby="resumen-titulo" data-resumen hidden>
-      <h2 id="resumen-titulo" class="resumen-titulo" tabindex="-1">Tu resultado</h2>
+    <section class="practica-resumen-global card-bloque" aria-labelledby={`${id}-resumen`} data-resumen hidden>
+      <h2 id={`${id}-resumen`} class="resumen-titulo" tabindex="-1">Tu resultado</h2>
       <p class="resumen-sub" data-resumen-texto></p>
       <div class="resumen-grupos-mini-grid">
         {
@@ -194,7 +192,7 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
             <div class="resumen-grupo-item">
               <strong class="resumen-mini-nombre">{grupo.titulo}</strong>
               <span class="resumen-mini-valor" data-resumen-grupo={grupo.id} />
-              <a href={`#grupo-${grupo.id}`} class="resumen-mini-enlace">Ver mis respuestas</a>
+              <a href={`#${id}-grupo-${grupo.id}`} class="resumen-mini-enlace">Ver mis respuestas</a>
             </div>
           ))
         }
@@ -215,8 +213,8 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
 
     {
       reto && (
-        <section class="card-bloque" aria-labelledby="reto-titulo">
-          <h2 id="reto-titulo" class="reto-titulo">{reto.titulo}</h2>
+        <section class="card-bloque" aria-labelledby={`${id}-reto`}>
+          <h2 id={`${id}-reto`} class="reto-titulo">{reto.titulo}</h2>
           <p class="reto-desc">{reto.descripcion}</p>
           <RetoFormulario url={reto.url} textoAvisos="Avísame por correo cuando haya más práctica de este tema." />
         </section>
@@ -224,12 +222,10 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
     }
 
     {ficha && <FichaPorCorreo ficha={ficha} />}
-  </div>
-</PracticaMarco>
+</div>
 
 <script>
-  const raiz = document.querySelector<HTMLElement>("[data-practica-root]");
-  if (raiz) {
+  document.querySelectorAll<HTMLElement>("[data-practica-root]").forEach((raiz) => {
     const $ = <T extends HTMLElement = HTMLElement>(donde: ParentNode, selector: string) => donde.querySelector<T>(selector);
     const $$ = <T extends HTMLElement = HTMLElement>(donde: ParentNode, selector: string) => [
       ...donde.querySelectorAll<T>(selector),
@@ -241,8 +237,8 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
 
     const actualizarProgreso = () => {
       const respondidas = frases.filter(elegida).length;
-      $(document, "[data-progreso-cuenta]")!.textContent = `${respondidas} de ${frases.length}`;
-      $(document, "[data-progreso-fill]")!.style.width = `${(respondidas / frases.length) * 100}%`;
+      $(raiz, "[data-progreso-cuenta]")!.textContent = `${respondidas} de ${frases.length}`;
+      $(raiz, "[data-progreso-fill]")!.style.width = `${(respondidas / frases.length) * 100}%`;
     };
 
     const rellenarHueco = (frase: HTMLElement, texto?: string | null) => {
@@ -365,7 +361,7 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
       });
       grupos.forEach(ocultarResultado);
       actualizarProgreso();
-      document.getElementById("practica")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      raiz.closest("[data-vista-practica]")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     // Vídeo de la frase o del tema: YouTube solo se carga al abrirlo.
@@ -402,7 +398,10 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
 
     // El navegador puede recordar respuestas al volver a la página.
     frases.filter(elegida).forEach((frase) => frase.dispatchEvent(new Event("change")));
-  }
+
+    // Al salir de los ejercicios, el vídeo abierto deja de sonar.
+    raiz.closest("[data-vista-practica]")?.addEventListener("afv:practica-cerrada", () => $$(raiz, "[data-video]").forEach(cerrarVideo));
+  });
 </script>
 
 <style>
@@ -994,7 +993,6 @@ const partes = ({ enunciado }: Ejercicio) => enunciado.split("___");
     outline-color: #ffffff;
   }
 
-  #practica,
   .practica-resumen-global,
   .grupo-practica-bloque {
     scroll-margin-top: var(--u-scroll-margin);
