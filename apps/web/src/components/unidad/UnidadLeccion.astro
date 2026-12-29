@@ -41,7 +41,8 @@ const videosCortos = videosCortosDe(unidad);
 const tieneVideos = videosCortos.length > 0;
 const muestraVideos = tieneVideos || mostrarPestanasPendientes;
 const practicas = tarjetasDePractica(unidad);
-// La primera es la de los accesos directos (columna lateral, barra del celular y errores).
+const urlTema = withBase(`/gramatica/${unidad.slug}/`);
+// La primera es la que se ofrece desde los errores.
 const practica = practicas[0];
 
 // Ronda 4: Condiciones de pestañas
@@ -89,7 +90,7 @@ const tabInicial = abierta ? "practica" : defaultTab;
   data-tiene-teoria={muestraTeoria ? "true" : "false"}
   data-tiene-material={muestraMaterial ? "true" : "false"}
   data-default-tab={defaultTab}
-  data-url-tema={withBase(`/gramatica/${unidad.slug}/`)}
+  data-url-tema={urlTema}
   data-tab={tabInicial}
   data-practica-abierta={abierta}
 >
@@ -151,7 +152,7 @@ const tabInicial = abierta ? "practica" : defaultTab;
           />
 
           <!-- Tarjeta fija de práctica en escritorio (como en la v1) -->
-          <UnidadStickyPractica practica={practica} variante="escritorio" />
+          <UnidadStickyPractica practicas={practicas} urlTema={urlTema} variante="escritorio" />
         </div>
       </aside>
 
@@ -395,7 +396,7 @@ const tabInicial = abierta ? "practica" : defaultTab;
   </div>
 
   <!-- Barra fija inferior para móvil (como en la v1) -->
-  <UnidadStickyPractica practica={practica} variante="movil" />
+  <UnidadStickyPractica practicas={practicas} urlTema={urlTema} variante="movil" />
 
   <!-- Reproductor de los vídeos cortos: fuera de las pestañas, para abrirlo también desde los ejemplos -->
   {tieneVideos && <UnidadVideoDialogo />}

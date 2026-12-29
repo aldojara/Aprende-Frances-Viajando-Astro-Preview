@@ -3,7 +3,7 @@
 // git laboratorio/archivo; el diseño C, fuera del repositorio). Base visual del diseño C con los textos
 // acordados: sin promesas no verificadas (duración del vídeo, «5 días», «7 minutos», «nativos»).
 // La variante conserva el nombre «opcion-3-diseno-d» para el progreso y los eventos.
-// Prototipo: noindex y fuera del sitemap. Vídeo provisional en public/laboratorio-local/ (no se publica).
+// Prototipo: noindex y fuera del sitemap.
 import EjerciciosCorregibles from "./EjerciciosCorregibles.astro";
 import PreguntaOpciones from "./PreguntaOpciones.astro";
 import PracticaCabecera from "./PracticaCabecera.astro";
@@ -14,7 +14,6 @@ import {
   desafio,
   ejercicios,
   fraseCorrecta,
-  VIDEO_PROVISIONAL,
   videoPorEjercicio,
 } from "../../data/practicaAvoirEtreOpcion3";
 import videosDeFrases from "../../data/practicaAvoirEtreVideos.json";
@@ -209,7 +208,7 @@ const partes = (enunciado: string) => {
                               </span>
                               <span class="b-video-texto">
                                 <strong>Ver el vídeo de este error</strong>
-                                {(corto?.provisional || video === VIDEO_PROVISIONAL) && <span>Vista previa con el vídeo provisional</span>}
+                                {corto?.provisional && <span>Vista previa con el vídeo provisional</span>}
                               </span>
                             </button>
                           )}
@@ -227,9 +226,6 @@ const partes = (enunciado: string) => {
                           {video && (
                             <div class="error-video-zona c-video-zona" id={`video-${ejercicio.id}`} data-video-zona hidden>
                               <video class="error-video" controls playsinline preload="metadata" src={withBase(video)} data-video />
-                              {video === VIDEO_PROVISIONAL && (
-                                <p class="aviso-video">Vista previa con el clip provisional V1 (78 s).</p>
-                              )}
                             </div>
                           )}
 
@@ -2389,11 +2385,16 @@ const partes = (enunciado: string) => {
 
   // El aviso de modo de prueba sale en el HTML y solo se oculta si el script confirma que acepta cualquier
   // dirección (MODO_PRUEBA = no). Así basta cambiar la propiedad, sin volver a compilar la web.
+  // Se consulta al abrir la práctica, no en cada visita al tema.
   if (conectado) {
-    void consultarModoPrueba().then((modoPrueba) => {
-      if (modoPrueba) return;
-      raiz.querySelectorAll<HTMLElement>("[data-aviso-modo-prueba]").forEach((aviso) => (aviso.hidden = true));
-    });
+    new IntersectionObserver((entradas, observador) => {
+      if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+      observador.disconnect();
+      void consultarModoPrueba().then((modoPrueba) => {
+        if (modoPrueba) return;
+        raiz.querySelectorAll<HTMLElement>("[data-aviso-modo-prueba]").forEach((aviso) => (aviso.hidden = true));
+      });
+    }).observe(raiz);
   }
   type Resultado = "enviado" | "pendiente" | "fallido" | "limitada" | "error";
   type TipoSolicitud = Solicitud["tipo"];
